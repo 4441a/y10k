@@ -1,0 +1,2 @@
+# y10k
+wsagame
