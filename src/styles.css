@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@theme {
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-bg: #05070c;
+  --color-surface: #0c1218;
+  --color-fg: #d5dde6;
+  --color-muted: #8b98a6;
+  --color-primary: #e0b15a;
+  --color-mineral: #d35a45;
+  --color-habitat: #7eb0d2;
+  --color-fuel: #e0b15a;
+  --color-spice: #8faf62;
+  --color-border: #1c2833;
+  --radius: 0px;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+}

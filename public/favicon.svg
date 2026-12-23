@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Fibonacci Yard">
+  <rect width="16" height="16" rx="3.5" fill="#07080b"/>
+  <path fill="none" stroke="#c6a15a" stroke-width="1.7" stroke-linecap="round"
+        d="M12.2 13.1
+           A4.8 4.8 0 0 1 7.4 8.3
+           A2.6 2.6 0 0 1 10 5.7
+           A1.5 1.5 0 0 1 11.5 7.2"/>
+  <circle cx="11.15" cy="7.55" r="1.15" fill="#9eb6c9"/>
+</svg>
