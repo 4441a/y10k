@@ -316,9 +316,10 @@ export function View() {
       return;
     }
     const hit = pickBody(x, y, 48 / Math.max(k, 0.001));
-    if (hit && hit.j >= 0 && mode && pick.current.fleetId) {
-      give(mode, pick.current.fleetId, hit.i, hit.j);
-      if (mode !== "waypoint") setMode(null);
+    if (hit && hit.j >= 0 && pick.current.fleetId) {
+      const command = mode ?? "move";
+      give(command, pick.current.fleetId, hit.i, hit.j);
+      if (command !== "waypoint") setMode(null);
       return;
     }
     if (hit) {
@@ -371,10 +372,10 @@ export function View() {
         confirm();
         return;
       }
-      if (!/^[1-9]$/.test(e.key) || !(e.metaKey || e.ctrlKey)) return;
+      if (!/^[1-9]$/.test(e.key)) return;
       e.preventDefault();
       const slot = Number(e.key) - 1;
-      if (e.shiftKey) {
+      if (e.metaKey || e.ctrlKey) {
         if (ship) setGroups((prev) => prev.map((id, n) => (n === slot ? ship.id : id)));
         return;
       }
@@ -397,41 +398,39 @@ export function View() {
           onPointerCancel={onUp}
         />
       </div>
-      <aside className="border-border flex w-40 shrink-0 flex-col gap-2 border-l px-2 py-2">
-        <p className="text-muted text-[11px]">You</p>
-        <div className="grid grid-cols-3 gap-1">
-          {groups.map((id, n) => (
-              <button key={n} type="button" className={`h-8 border text-[13px] ${ship?.id === id ? "border-habitat" : "border-border"}`} onClick={() => (id == null && ship ? setGroups((prev) => prev.map((slot, i) => (i === n ? ship.id : slot))) : id != null && focusShip(id))}>
-                {n + 1}
-              </button>
-          ))}
+      <aside className="border-border bg-surface flex w-[92px] shrink-0 border-l">
+        <div className="bg-border relative w-1.5 self-stretch">
+          <div className="bg-habitat absolute right-0 bottom-0 left-0" style={{ height: `${Math.max(8, Math.min(100, Math.round(world.credits / 80)))}%` }} />
         </div>
-        <p className="text-[16px] leading-tight">{ship ? ship.name : "none"}</p>
-        <p className="text-muted text-[12px]">{ship ? (ship.eta ? `${ship.stance} ${target?.name ?? ""}` : "holding") : "no fleet"}</p>
-        <div className="grid grid-cols-2 gap-1">
-          {([
-            ["move", "Move"],
-            ["patrol", "Patrol"],
-            ["waypoint", "Waypoint"],
-            ["file", "File"],
-            ["pack", "Pack"],
-            ["stop", "Stop"],
-          ] as const).map(([command, label]) => (
-            <button key={command} type="button" className={`h-9 border text-[12px] ${(command === mode || (ship && (command === "file" || command === "pack") && ship.form === command)) ? "border-habitat" : "border-border"}`} onClick={() => {
-              if (!ship) return;
-              if (command === "file" || command === "pack" || command === "stop") {
-                give(command, ship.id);
-                setMode(null);
-                return;
-              }
-              setMode(command);
-            }}>{label}</button>
-          ))}
-        </div>
-        <p className="text-muted text-[11px] leading-snug">{bad ? note : mode ? "Tap a planet. Enter confirms." : "Cmd+1 selects the fleet."}</p>
-        <div className="mt-auto grid grid-cols-2 gap-1">
-          <button type="button" className="border-border h-9 border text-[12px]" onClick={confirm}>Enter</button>
-          <button type="button" className="border-border h-9 border text-[12px]" onClick={cancel}>Cancel</button>
+        <div className="flex min-w-0 flex-1 flex-col px-1 py-1">
+          <p className="text-center text-[12px]">{Math.floor(world.credits)}</p>
+          <p className="truncate text-center text-[11px]">{ship ? ship.name : "—"}</p>
+          <div className="mt-1 grid grid-cols-2 gap-px">
+            {([
+              ["move", "Move"],
+              ["patrol", "Patrol"],
+              ["waypoint", "Way"],
+              ["file", "File"],
+              ["pack", "Pack"],
+              ["stop", "Stop"],
+            ] as const).map(([command, label]) => (
+              <button key={command} type="button" className={`h-10 border text-[10px] ${(command === mode || (ship && (command === "file" || command === "pack") && ship.form === command)) ? "border-habitat" : "border-border"}`} onClick={() => {
+                if (!ship) return;
+                if (command === "file" || command === "pack" || command === "stop") {
+                  give(command, ship.id);
+                  setMode(null);
+                  return;
+                }
+                setMode(command);
+              }}>{label}</button>
+            ))}
+          </div>
+          <p className="text-muted mt-1 truncate text-center text-[10px]">{bad ? note : ship?.eta ? (target?.name ?? ship.stance) : "hold"}</p>
+          <div className="mt-auto grid grid-cols-3 gap-px">
+            {groups.map((id, n) => (
+              <button key={n} type="button" className={`h-5 border text-[10px] ${ship?.id === id ? "border-habitat" : "border-border"}`} onClick={() => (id == null && ship ? setGroups((prev) => prev.map((slot, i) => (i === n ? ship.id : slot))) : id != null && focusShip(id))}>{n + 1}</button>
+            ))}
+          </div>
         </div>
       </aside>
     </main>
