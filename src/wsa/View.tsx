@@ -19,6 +19,7 @@ import {
   type Fleet,
   type World,
 } from "@/wsa/galaxy";
+import { catalog, type Leaf } from "@/wsa/paper";
 
 export function View() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -38,6 +39,7 @@ export function View() {
     return [id, null, null, null, null, null, null, null, null];
   });
   const [mode, setMode] = useState<"move" | "patrol" | "waypoint" | null>(null);
+  const [path, setPath] = useState<string[]>([]);
   const worldRef = useRef(world);
   const pausedRef = useRef(false);
   const pick = useRef({ planetId: null as number | null, fleetId: null as number | null });
@@ -333,7 +335,6 @@ export function View() {
 
   const mine = world.fleets.filter((f) => f.owner === world.you);
   const ship = mine.find((f) => f.id === fleetId) ?? mine[0] ?? null;
-  const target = ship && ship.ti >= 0 ? bodyAt(ship.ti, ship.tj) : null;
   const focusShip = (id: number) => {
     const f = mine.find((row) => row.id === id);
     if (!f) return;
@@ -361,6 +362,107 @@ export function View() {
   const cancel = () => setMode(null);
   const note = world.log[0]?.replace(/^t\d+ /, "") ?? "";
   const bad = /^(no |not |empty |already |bad )/.test(note);
+  const yours = world.planets.filter((p) => p.owner === world.you && p.body === "planet");
+  const look = (sunId: number, pj: number) => {
+    setSel({ i: sunId, j: pj });
+    sysRef.current = { i: sunId, j: 0, body: pj };
+    follow.current = true;
+    const at = bodyAt(sunId, pj);
+    if (at) {
+      cam.current.x = at.x;
+      cam.current.y = at.y;
+    }
+  };
+  const hulls = (f: Fleet) => f.scout + f.fighter + f.bomber + f.frigate + f.colony;
+  const tree: Leaf[] = [
+    {
+      id: "fleets",
+      title: "Fleets",
+      sub: `${mine.length} wings`,
+      children: mine.map((f) => ({
+        id: `fleet-${f.id}`,
+        title: f.name,
+        sub: `${hulls(f)} hulls · ${f.form}`,
+        run: () => focusShip(f.id),
+        children: [
+          { id: `sc-${f.id}`, title: "Scout", sub: String(f.scout) },
+          { id: `fi-${f.id}`, title: "Fighter", sub: String(f.fighter) },
+          { id: `bo-${f.id}`, title: "Bomber", sub: String(f.bomber) },
+          { id: `fr-${f.id}`, title: "Frigate", sub: String(f.frigate) },
+          { id: `co-${f.id}`, title: "Colony", sub: String(f.colony) },
+          { id: `move-${f.id}`, title: "Move", sub: mode === "move" && fleetId === f.id ? "armed" : "order", detail: "Click a planet, then Enter.", run: () => { setFleetId(f.id); setMode("move"); } },
+          { id: `patrol-${f.id}`, title: "Patrol", sub: "order", detail: "Click a planet, then Enter. The wing crosses between its post and that world.", run: () => { setFleetId(f.id); setMode("patrol"); } },
+          { id: `way-${f.id}`, title: "Waypoint", sub: `${f.queue.length} queued`, detail: "Click a planet, then Enter. The point is added to the path.", run: () => { setFleetId(f.id); setMode("waypoint"); } },
+          { id: `file-${f.id}`, title: "File formation", sub: f.form === "file" ? "set" : "order", detail: "The wing draws out in a line.", run: () => give("file", f.id) },
+          { id: `pack-${f.id}`, title: "Pack formation", sub: f.form === "pack" ? "set" : "order", detail: "The wing closes into a block.", run: () => give("pack", f.id) },
+          { id: `stop-${f.id}`, title: "Stop", sub: f.eta ? "moving" : "holding", detail: "The wing drops its order and holds.", run: () => give("stop", f.id) },
+        ],
+      })),
+    },
+    {
+      id: "groups",
+      title: "Groups",
+      sub: "1 to 9",
+      children: groups.map((id, n) => {
+        const named = mine.find((f) => f.id === id);
+        return { id: `group-${n}`, title: `Group ${n + 1}`, sub: named?.name ?? "empty", detail: named ? `${named.name} answers to ${n + 1}.` : "Empty. Select a wing, then Command and the number.", run: () => id != null && focusShip(id) };
+      }),
+    },
+    {
+      id: "planets",
+      title: "Planets",
+      sub: `${yours.length} held`,
+      children: yours.map((p) => ({ id: `planet-${p.id}`, title: p.name, sub: p.kind, detail: `${p.name}, ${p.kind}.`, run: () => look(p.sunId, p.pj) })),
+    },
+    {
+      id: "accounting",
+      title: "Accounting",
+      sub: "stocks",
+      children: [
+        { id: "cr", title: "Credits", sub: String(Math.floor(world.credits)), detail: `${Math.floor(world.credits)} credits.` },
+        { id: "min", title: "Minerals", sub: String(Math.floor(world.minerals)), detail: `${Math.floor(world.minerals)} minerals.` },
+        { id: "cry", title: "Crystals", sub: String(Math.floor(world.crystals)), detail: `${Math.floor(world.crystals)} crystals.` },
+        { id: "gas", title: "Gas", sub: String(Math.floor(world.gases)), detail: `${Math.floor(world.gases)} gas.` },
+        { id: "metals", title: "Metals", detail: "Metals, from the whitepaper ledger." },
+        { id: "spice", title: "Spice", detail: "Spice, a fuel in the whitepaper." },
+        { id: "oil", title: "Oil", detail: "Oil, the heavy-hull fuel." },
+        { id: "energy", title: "Energy", detail: "Planetary potency against consumption." },
+        { id: "research-stock", title: "Research", detail: "Research points from labs." },
+      ],
+    },
+    {
+      id: "feed",
+      title: "Signed Feed",
+      sub: String(world.log.length),
+      children: (world.log.length ? world.log : ["no orders yet"]).slice(0, 12).map((line, n) => ({ id: `log-${n}`, title: line.replace(/^t\d+ /, ""), detail: line })),
+    },
+    ...catalog(),
+  ];
+  const columns: { label: string; nodes: Leaf[]; selected?: string }[] = [{ label: "Index", nodes: tree, selected: path[0] }];
+  let walk = tree;
+  let detail: Leaf | null = null;
+  const crumbs: string[] = [];
+  for (let depth = 0; depth < path.length; depth += 1) {
+    const node = walk.find((item) => item.id === path[depth]);
+    if (!node) break;
+    crumbs.push(node.title);
+    if (node.children?.length) {
+      columns.push({ label: node.title, nodes: node.children, selected: path[depth + 1] });
+      walk = node.children;
+    } else {
+      detail = node;
+      break;
+    }
+  }
+  const choose = (depth: number, node: Leaf) => {
+    if (path[depth] === node.id) {
+      setPath(path.slice(0, depth));
+      return;
+    }
+    setPath([...path.slice(0, depth), node.id]);
+    node.run?.();
+  };
+  const wide = columns.length * 210 + (detail ? 300 : 0);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -387,52 +489,67 @@ export function View() {
   });
 
   return (
-    <main className="bg-bg text-fg font-mono fixed inset-0 flex">
-      <div className="relative min-w-0 flex-1">
-        <canvas
-          ref={canvasRef}
-          className="h-full w-full touch-none"
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-        />
+    <main className="bg-bg fixed inset-0">
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 h-full w-full touch-none"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+      />
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-start text-[#e4ddd0]" style={{ fontFamily: "Georgia, serif" }}>
+        <header className="pointer-events-auto flex h-12 shrink-0 border-r border-b border-[#2e2a24] bg-[#0d0c0a]" style={{ width: wide }}>
+          <div className="flex w-[210px] shrink-0 flex-col justify-center border-r border-[#2e2a24] bg-[#1c1a17] px-3">
+            <p className="text-[15px] leading-none text-[#f0ead8]">Y10K</p>
+            <p className="mt-1 font-mono text-[8px] tracking-[0.22em] text-[#6e6558] uppercase">Milky Way</p>
+          </div>
+          <div className="flex min-w-0 items-center gap-2 overflow-hidden px-3 font-mono text-[11px] text-[#6e6558]">
+            {crumbs.length === 0 ? <span>Select a title</span> : crumbs.map((part, i) => (
+              <span key={`${part}-${i}`} className="truncate">
+                {i > 0 ? <span className="mr-2 text-[#48433b]">›</span> : null}
+                <span className={i === crumbs.length - 1 ? "text-[#b07c0a]" : ""}>{part}</span>
+              </span>
+            ))}
+            {bad ? <span className="truncate text-[#7a1e12]">{note}</span> : null}
+          </div>
+        </header>
+        <div className="flex min-h-0 flex-1">
+          {columns.map((column, depth) => (
+            <section key={`${column.label}-${depth}`} className="pointer-events-auto flex h-full w-[210px] shrink-0 flex-col border-r border-[#2e2a24] bg-[#0d0c0a]">
+              <div className="flex items-center justify-between border-b border-[#2e2a24] bg-[#1c1a17] px-3 py-2">
+                <span className="truncate font-mono text-[9px] tracking-[0.22em] text-[#6e6558] uppercase">{column.label}</span>
+                <span className="font-mono text-[9px] text-[#48433b]">{column.nodes.length}</span>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                {column.nodes.map((node) => (
+                  <button
+                    key={node.id}
+                    type="button"
+                    className={`relative flex w-full items-center gap-2 border-b border-[#2e2a24] px-3 py-2 text-left hover:bg-[#1c1a17] ${column.selected === node.id ? "bg-[#2e2a24]" : ""}`}
+                    onClick={() => choose(depth, node)}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className={`block truncate text-[15px] leading-tight ${column.selected === node.id ? "text-[#f0ead8]" : "text-[#e4ddd0]"}`}>{node.title}</span>
+                      {node.sub ? <span className="mt-0.5 block truncate font-mono text-[9px] tracking-wide text-[#6e6558]">{node.sub}</span> : null}
+                    </span>
+                    <span className="text-[12px] text-[#48433b]">›</span>
+                    {column.selected === node.id ? <span className="absolute top-0 right-0 bottom-0 w-0.5 bg-[#b07c0a]" /> : null}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+          {detail ? (
+            <section className="pointer-events-auto h-full w-[300px] shrink-0 overflow-y-auto border-r border-[#2e2a24] bg-[#0d0c0a] px-5 py-6">
+              <p className="font-mono text-[9px] tracking-[0.2em] text-[#6e6558] uppercase">{crumbs.slice(0, -1).join(" › ")}</p>
+              <h2 className="mt-2 text-[28px] leading-none text-[#f0ead8]">{detail.title}</h2>
+              <div className="mt-3 h-0.5 w-10 bg-[#b07c0a]" />
+              <p className="mt-4 text-[16px] leading-relaxed text-[#9c9080]">{detail.detail ?? detail.sub}</p>
+            </section>
+          ) : null}
+        </div>
       </div>
-      <aside className="border-border bg-surface flex w-[92px] shrink-0 border-l">
-        <div className="bg-border relative w-1.5 self-stretch">
-          <div className="bg-habitat absolute right-0 bottom-0 left-0" style={{ height: `${Math.max(8, Math.min(100, Math.round(world.credits / 80)))}%` }} />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col px-1 py-1">
-          <p className="text-center text-[12px]">{Math.floor(world.credits)}</p>
-          <p className="truncate text-center text-[11px]">{ship ? ship.name : "—"}</p>
-          <div className="mt-1 grid grid-cols-2 gap-px">
-            {([
-              ["move", "Move"],
-              ["patrol", "Patrol"],
-              ["waypoint", "Way"],
-              ["file", "File"],
-              ["pack", "Pack"],
-              ["stop", "Stop"],
-            ] as const).map(([command, label]) => (
-              <button key={command} type="button" className={`h-10 border text-[10px] ${(command === mode || (ship && (command === "file" || command === "pack") && ship.form === command)) ? "border-habitat" : "border-border"}`} onClick={() => {
-                if (!ship) return;
-                if (command === "file" || command === "pack" || command === "stop") {
-                  give(command, ship.id);
-                  setMode(null);
-                  return;
-                }
-                setMode(command);
-              }}>{label}</button>
-            ))}
-          </div>
-          <p className="text-muted mt-1 truncate text-center text-[10px]">{bad ? note : ship?.eta ? (target?.name ?? ship.stance) : "hold"}</p>
-          <div className="mt-auto grid grid-cols-3 gap-px">
-            {groups.map((id, n) => (
-              <button key={n} type="button" className={`h-5 border text-[10px] ${ship?.id === id ? "border-habitat" : "border-border"}`} onClick={() => (id == null && ship ? setGroups((prev) => prev.map((slot, i) => (i === n ? ship.id : slot))) : id != null && focusShip(id))}>{n + 1}</button>
-            ))}
-          </div>
-        </div>
-      </aside>
     </main>
   );
 }
