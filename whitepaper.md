@@ -173,4 +173,5 @@ Not in the match yet. Do not drop these.
   - **Neutral** — dashed gold ring. An ally, or a holder who is not at war.
   - **Empty** — faint gray ring. Charted, nobody lives there.
   - **Used** — broken gray ring. Nobody holds it, but something was built or spent there.
+- **Power is the work, not a separate plant.** Harvesting, refining, converting, transforming, transporting, and extracting each generate energy. A world that only mines is still making power. A route that only carries cargo is still making power. A refinery, a converter, and a dig do the same. This is the balance. A player who is behind in ships can still stay in the match by working the chain, because the chain itself feeds the grid. A player who only fights and does not work the chain runs short. No one job is the whole of power, so an uneven start does not decide the match.
 
