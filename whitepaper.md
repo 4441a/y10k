@@ -156,3 +156,21 @@ There are no separate star entities; the galaxy is a **10×8 grid of 80 quadrant
   - **Unified Cockpit**: Adds the live `Signed Feed` dock.
 - **22-Button Window Menu:** `Overview`, `Galaxy`, `Planets`, `Fleets`, `Construction`, `Production`, `Research`, `Market`, `Alliance`, `Diplomacy`, `Spying`, `Messages`, `Reports`, `Accounting`, `Comms / Signals`, `Wallet & Chain`, `SKNS / Treasury`, `STAT Lens`, `Signed Feed`, `Game Notes`, `Options`, `Help!` (plus context-opened `Planet` and `Fleet` inspectors).
 - **Bottom Resource Bar:** Live totals and `+income / -upkeep` deltas for `Credits`, `CRDT`, `Metals`, `Minerals`, `Spice`, `Oil`, `Gas`, `Energy`, and `Research`, plus `STAT` lens award, `Pop / Hulls` & world count, and `UDP` / `CON` status LEDs.
+
+---
+
+## 9. Remembered for Y10K
+
+Not in the match yet. Do not drop these.
+
+- **Economy.** Worlds earn and spend. Income and upkeep stay visible. Trade between your own worlds is part of the economy, not a separate toy.
+- **Tourism.** A living world can take visitors. Tourism is a yield on habitable worlds that have life, room, and a route.
+- **Archaeology.** A used or ruined world can be dug. Archaeology reads what was there and can return finds. It is not the same as mining.
+- **Transport routes.** Transport hulls do not wait for an order. They run a constant circuit between the worlds you hold, carrying cargo and, later, tourists. The route is visible. One ship on the circuit does not drag the war wings with it.
+- **World marks.** A world must be readable at a glance:
+  - **Yours** — solid cool ring.
+  - **Adversary** — solid warm-red ring.
+  - **Neutral** — dashed gold ring. An ally, or a holder who is not at war.
+  - **Empty** — faint gray ring. Charted, nobody lives there.
+  - **Used** — broken gray ring. Nobody holds it, but something was built or spent there.
+

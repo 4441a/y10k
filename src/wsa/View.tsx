@@ -7,6 +7,7 @@ import {
   bodyAt,
   bodyRadius,
   build,
+  chartedWorlds,
   commandFleet,
   drawGalaxy,
   drawSunMap,
@@ -51,12 +52,55 @@ function orderedWings(mine: Fleet[], marks: Mark[]) {
   return [...mine].sort((a, b) => Number(picked.has(b.id)) - Number(picked.has(a.id)));
 }
 
+function standing(world: World, owner: string, row?: { mines: number; labs: number; yards: number; ground: number } | null) {
+  if (!owner) {
+    if (row && row.mines + row.labs + row.yards + row.ground > 0) return "used";
+    return "empty";
+  }
+  if (owner === world.you) return "yours";
+  if (owner === world.ally) return "neutral";
+  if (world.war.includes(owner) || world.rivals.some((r) => r.name === owner)) return "hostile";
+  return "neutral";
+}
+
+function paintClaim(ctx: CanvasRenderingContext2D, at: { sx: number; sy: number }, radius: number, claim: string) {
+  const r = Math.max(6, radius + 3);
+  ctx.beginPath();
+  ctx.arc(at.sx, at.sy, r, 0, Math.PI * 2);
+  if (claim === "yours") {
+    ctx.strokeStyle = "rgba(143,208,255,0.95)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  } else if (claim === "hostile") {
+    ctx.strokeStyle = "rgba(210,74,58,0.95)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  } else if (claim === "neutral") {
+    ctx.strokeStyle = "rgba(224,193,90,0.8)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (claim === "used") {
+    ctx.strokeStyle = "rgba(180,180,180,0.7)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([1, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else {
+    ctx.strokeStyle = "rgba(160,168,176,0.35)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+}
+
 function worldTag(world: World, i: number, j: number) {
   const row = world.planets.find((p) => p.sunId === i && p.pj === j && p.body === "planet");
   const at = bodyAt(i, j);
   const life = row?.life ?? (at ? lifeOf(at.hue, at.size) : 0);
-  const hold = !row?.owner ? "OPEN" : row.owner === world.you ? "YOURS" : `HELD BY ${row.owner.toUpperCase()}`;
-  return `${hold} · LIFE ${life}`;
+  const claim = standing(world, row?.owner ?? "", row);
+  const word = claim === "yours" ? "YOURS" : claim === "hostile" ? "ADVERSARY" : claim === "neutral" ? "NEUTRAL" : claim === "used" ? "USED" : "EMPTY";
+  return `${word} · LIFE ${life}`;
 }
 
 function worldAct(world: World, i: number, j: number, wing: Fleet) {
@@ -276,16 +320,14 @@ export function View() {
       }
     }
     for (const held of wld.planets) {
-      if (!held.owner) continue;
-      const ring = screen(held.sx, held.sy);
-      ctx.strokeStyle = ownerColor(held.owner);
-      ctx.lineWidth = 1;
-      ctx.strokeRect(ring.sx - 5, ring.sy - 5, 10, 10);
-      if (held.owner === wld.you) {
-        ctx.strokeStyle = "#8fd0ff";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(ring.sx - 9, ring.sy - 9, 18, 18);
-      }
+      if (!held.owner || held.sunId < 0) continue;
+      paintClaim(ctx, screen(held.sx, held.sy), bodyRadius(held.sunId, held.pj, k), standing(wld, held.owner, held));
+    }
+    for (const open of chartedWorlds(wld)) {
+      const at = bodyAt(open.i, open.j);
+      const row = wld.planets.find((p) => p.sunId === open.i && p.pj === open.j);
+      if (!at || (open.owner && row?.owner)) continue;
+      paintClaim(ctx, screen(at.x, at.y), bodyRadius(open.i, open.j, k), standing(wld, open.owner, row));
     }
     ctx.font = "11px ui-monospace, monospace";
     ctx.textAlign = "center";
@@ -314,6 +356,32 @@ export function View() {
     ctx.globalAlpha = 1;
     ctx.textAlign = "start";
     ctx.textBaseline = "alphabetic";
+    const mineWorlds = wld.planets.filter((p) => p.owner === wld.you && p.body === "planet" && Number.isFinite(p.sx));
+    if (mineWorlds.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(143,208,255,0.35)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 7]);
+      ctx.beginPath();
+      mineWorlds.forEach((p, i) => {
+        const s = screen(p.sx, p.sy);
+        if (i === 0) ctx.moveTo(s.sx, s.sy);
+        else ctx.lineTo(s.sx, s.sy);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const leg = (performance.now() / 9000) % mineWorlds.length;
+      const i0 = Math.floor(leg);
+      const hop = leg - i0;
+      const a = mineWorlds[i0];
+      const b = mineWorlds[(i0 + 1) % mineWorlds.length];
+      const sa = screen(a.sx, a.sy);
+      const sb = screen(b.sx, b.sy);
+      ctx.fillStyle = "#d7e6f2";
+      ctx.fillRect(sa.sx + (sb.sx - sa.sx) * hop - 1.5, sa.sy + (sb.sy - sa.sy) * hop - 1.5, 3, 3);
+      ctx.restore();
+    }
     drawMini(ctx, w, h, cx, cy, k, seen);
   };
 
