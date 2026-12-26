@@ -3,40 +3,100 @@ import {
   BASE_K,
   GAL_SPAN,
   HOME,
+  actsFor,
   bodyAt,
-  bodyLabel,
+  bodyRadius,
   build,
   commandFleet,
   drawGalaxy,
   drawSunMap,
   glide,
+  kindCounts,
   layKeel,
+  lifeOf,
   makeWorld,
   ownerColor,
   pickBody,
   placeOf,
+  scoutDark,
+  shipPlate,
+  sight,
   step,
   stepField,
   study,
+  wingKind,
   zoomCap,
   type Fleet,
   type World,
 } from "@/wsa/galaxy";
 import { Hud } from "@/wsa/hud";
 
+type Mark = { kind: "world"; i: number; j: number } | { kind: "wing"; id: number };
+type ActMenu =
+  | { x: number; y: number; kind: "world"; i: number; j: number; name: string; cls?: string }
+  | { x: number; y: number; kind: "wing"; id: number; name: string };
+
+function markKey(mark: Mark) {
+  return mark.kind === "wing" ? `w${mark.id}` : `p${mark.i}:${mark.j}`;
+}
+
+function wingDuty(wing: Fleet) {
+  if (wing.eta <= 0 || wing.ti < 0) return "HOLDING";
+  const at = bodyAt(wing.ti, wing.tj);
+  return `${wing.stance.toUpperCase()} ${at?.name ?? ""}`.trim();
+}
+
+function orderedWings(mine: Fleet[], marks: Mark[]) {
+  const picked = new Set(marks.filter((m) => m.kind === "wing").map((m) => m.id));
+  return [...mine].sort((a, b) => Number(picked.has(b.id)) - Number(picked.has(a.id)));
+}
+
+function worldTag(world: World, i: number, j: number) {
+  const row = world.planets.find((p) => p.sunId === i && p.pj === j && p.body === "planet");
+  const at = bodyAt(i, j);
+  const life = row?.life ?? (at ? lifeOf(at.hue, at.size) : 0);
+  const hold = !row?.owner ? "OPEN" : row.owner === world.you ? "YOURS" : `HELD BY ${row.owner.toUpperCase()}`;
+  return `${hold} · LIFE ${life}`;
+}
+
+function worldAct(world: World, i: number, j: number, wing: Fleet) {
+  const row = world.planets.find((p) => p.sunId === i && p.pj === j && p.body === "planet");
+  if (row?.owner && row.owner !== world.you && wing.fighter + wing.bomber + wing.frigate > 0) return "ATTACK";
+  if ((!row || !row.owner) && wing.colony > 0) return "COLONIZE";
+  return "MOVE";
+}
+
+function spotOf(world: World, mark: Mark) {
+  if (mark.kind === "wing") {
+    const wing = world.fleets.find((f) => f.id === mark.id);
+    return wing ? { x: wing.x, y: wing.y } : null;
+  }
+  const at = bodyAt(mark.i, mark.j);
+  return at ? { x: at.x, y: at.y } : null;
+}
+
 export function View() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cam = useRef({ x: 0, y: 0, k: 90, drag: false, lx: 0, ly: 0, moved: false });
   const dayRef = useRef(0);
   const follow = useRef(true);
+  const peek = useRef(false);
   const sysRef = useRef<{ i: number; j: number; body: number } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinchRef = useRef<{ dist: number; k: number } | null>(null);
+  const holdTimer = useRef<number | null>(null);
+  const holdFired = useRef(false);
   const [world, setWorld] = useState<World>(() => makeWorld("Milky Way"));
   const home0 = world.planets.find((p) => p.owner === "You");
   const [sel, setSel] = useState<{ i: number; j: number } | null>(home0 ? { i: home0.sunId, j: home0.pj } : null);
   const [planetId, setPlanetId] = useState<number | null>(home0?.id ?? null);
   const [fleetId, setFleetId] = useState<number | null>(world.fleets.find((f) => f.owner === world.you)?.id ?? null);
+  const homeMark: Mark = home0 ? { kind: "world", i: home0.sunId, j: home0.pj } : { kind: "world", i: 0, j: 0 };
+  const [marks, setMarks] = useState<Mark[]>([homeMark]);
+  const [look, setLook] = useState<Mark | null>(homeMark);
+  const marksRef = useRef<Mark[]>([homeMark]);
+  const lookRef = useRef<Mark | null>(homeMark);
+  const [menu, setMenu] = useState<ActMenu | null>(null);
   const [groups, setGroups] = useState<(number | null)[]>(() => {
     const id = world.fleets.find((f) => f.owner === world.you)?.id ?? null;
     return [id, null, null, null, null, null, null, null, null];
@@ -108,8 +168,8 @@ export function View() {
           setWorld(() => step(worldRef.current));
         }
       }
-      if (follow.current && sysRef.current) {
-        const at = placeOf(sysRef.current.i, sysRef.current.body);
+      if (!peek.current && lookRef.current) {
+        const at = spotOf(worldRef.current, lookRef.current);
         if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) {
           const pull = 0.18;
           cam.current.x += (at.x - cam.current.x) * pull;
@@ -144,11 +204,14 @@ export function View() {
     const { kMin } = zoomCap(w, h);
     if (cam.current.k < kMin) cam.current.k = kMin;
     const { x: cx, y: cy, k } = cam.current;
-    drawGalaxy(ctx, { x: cx, y: cy, k }, w, h);
     const wld = worldRef.current;
+    const seen = sight(wld);
+    drawGalaxy(ctx, { x: cx, y: cy, k }, w, h, seen);
     const { fleetId: fid } = pick.current;
     const screen = (wx: number, wy: number) => ({ sx: (wx - cx) * k + w / 2, sy: (wy - cy) * k + h / 2 });
+    const known = new Set(seen);
     for (const f of wld.fleets) {
+      if (f.owner !== wld.you && !known.has(String(f.holdI)) && !known.has(String(f.ti))) continue;
       const a = screen(f.x, f.y);
       if (f.eta > 0) {
         const b = screen(f.tx, f.ty);
@@ -185,7 +248,8 @@ export function View() {
         ctx.strokeRect(b.sx - 3, b.sy - 3, 6, 6);
         ctx.restore();
       }
-      drawWing(ctx, a.sx, a.sy, ownerColor(f.owner), f.id === fid, f.scout + f.fighter + f.bomber + f.frigate + f.colony, f.form);
+      const picked = new Set(marksRef.current.filter((m) => m.kind === "wing").map((m) => m.id));
+      drawWing(ctx, a.sx, a.sy, ownerColor(f.owner), f.id === fid || picked.has(f.id), f.scout + f.fighter + f.bomber + f.frigate + f.colony, f.form);
     }
     const mark = selRef.current;
     if (mark) {
@@ -209,10 +273,6 @@ export function View() {
           ctx.lineTo(p.sx + ox + dx * c, p.sy + oy);
           ctx.stroke();
         }
-        const label = bodyLabel(at.kind, at.hue);
-        ctx.font = "10px ui-monospace, monospace";
-        ctx.fillStyle = label === "terrestrial" ? "#7dba45" : "#d7d7d7";
-        ctx.fillText(label, p.sx + 12, p.sy + 18);
       }
     }
     for (const held of wld.planets) {
@@ -225,18 +285,36 @@ export function View() {
         ctx.strokeStyle = "#8fd0ff";
         ctx.lineWidth = 1.5;
         ctx.strokeRect(ring.sx - 9, ring.sy - 9, 18, 18);
-        ctx.font = "12px ui-monospace, monospace";
-        ctx.fillStyle = "#8fd0ff";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        ctx.fillText(held.name, ring.sx, ring.sy - 12);
-        ctx.font = "9px ui-monospace, monospace";
-        ctx.fillText("yours", ring.sx, ring.sy - 2);
-        ctx.textAlign = "start";
-        ctx.textBaseline = "alphabetic";
       }
     }
-    drawMini(ctx, w, h, cx, cy, k);
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    const labeled = new Set<string>();
+    const paintName = (i: number, j: number, name: string, on: boolean) => {
+      const at = bodyAt(i, j);
+      if (!at) return;
+      const key = `${i}:${j}`;
+      if (labeled.has(key)) return;
+      labeled.add(key);
+      const p = screen(at.x, at.y);
+      ctx.globalAlpha = on ? 0.95 : 0.38;
+      ctx.fillStyle = on ? "#d7e6f2" : "#9aa3ad";
+      ctx.fillText(name, p.sx, p.sy - bodyRadius(i, j, k) - 4);
+    };
+    for (const held of wld.planets) {
+      if (held.owner !== wld.you || held.sunId < 0) continue;
+      const on = !!mark && mark.i === held.sunId && mark.j === held.pj;
+      paintName(held.sunId, held.pj, held.name, on);
+    }
+    if (mark && mark.j >= 0) {
+      const at = bodyAt(mark.i, mark.j);
+      if (at) paintName(mark.i, mark.j, at.name, true);
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = "start";
+    ctx.textBaseline = "alphabetic";
+    drawMini(ctx, w, h, cx, cy, k, seen);
   };
 
   const worldPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -251,17 +329,41 @@ export function View() {
   };
 
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (holdTimer.current != null) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+    holdFired.current = false;
+    if (e.button !== 0) return;
+    setMenu(null);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     cam.current.drag = pointers.current.size < 2;
     cam.current.moved = false;
     cam.current.lx = e.clientX;
     cam.current.ly = e.clientY;
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (e.pointerType === "touch" || e.pointerType === "pen") {
+      const canvas = e.currentTarget;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      holdTimer.current = window.setTimeout(() => {
+        holdTimer.current = null;
+        if (pointers.current.size !== 1) return;
+        holdFired.current = true;
+        cam.current.moved = true;
+        cam.current.drag = false;
+        openAt(canvas, clientX, clientY);
+      }, 480);
+    }
   };
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!pointers.current.has(e.pointerId)) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size >= 2) {
+      if (holdTimer.current != null) {
+        window.clearTimeout(holdTimer.current);
+        holdTimer.current = null;
+      }
       const pts = [...pointers.current.values()];
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       if (dist < 28) return;
@@ -279,6 +381,7 @@ export function View() {
       cam.current.k = nz;
       cam.current.moved = true;
       follow.current = false;
+      peek.current = true;
       return;
     }
     if (!cam.current.drag) return;
@@ -287,6 +390,11 @@ export function View() {
     if (Math.hypot(dx, dy) > 14) {
       cam.current.moved = true;
       follow.current = false;
+      peek.current = true;
+      if (holdTimer.current != null) {
+        window.clearTimeout(holdTimer.current);
+        holdTimer.current = null;
+      }
     }
     if (!cam.current.moved) return;
     cam.current.x -= dx / cam.current.k;
@@ -295,11 +403,19 @@ export function View() {
     cam.current.ly = e.clientY;
   };
   const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (holdTimer.current != null) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinchRef.current = null;
     cam.current.drag = false;
-    if (cam.current.moved || e.detail > 2) return;
-    const dbl = e.detail === 2;
+    peek.current = false;
+    if (holdFired.current) {
+      holdFired.current = false;
+      return;
+    }
+    if (e.button !== 0 || cam.current.moved || e.detail > 2) return;
     const { x, y } = worldPos(e);
     const wld = worldRef.current;
     const k = cam.current.k;
@@ -318,48 +434,60 @@ export function View() {
         bestF = f;
       }
     }
+    const add = e.shiftKey || e.metaKey;
     if (bestF) {
-      setFleetId(bestF.id);
+      choose({ kind: "wing", id: bestF.id }, add);
       setMode(null);
-      if (dbl) {
-        follow.current = false;
-        cam.current.x = bestF.x;
-        cam.current.y = bestF.y;
-      }
       return;
     }
-    const hit = pickBody(x, y, 48 / Math.max(k, 0.001));
-    if (hit && hit.j >= 0 && mode && pick.current.fleetId && !dbl) {
+    const hit = pickBody(x, y, 48 / Math.max(k, 0.001), sight(wld));
+    if (hit && hit.j >= 0 && mode && pick.current.fleetId && !add) {
       give(mode, pick.current.fleetId, hit.i, hit.j);
       setMode(null);
       return;
     }
-    if (hit) {
-      setSel({ i: hit.i, j: hit.j });
-      const owned = wld.planets.find((p) => p.sunId === hit.i && p.pj === hit.j);
-      setPlanetId(owned ? owned.id : null);
-      if (dbl) {
-        sysRef.current = { i: hit.i, j: 0, body: hit.j };
-        follow.current = true;
-        const at = bodyAt(hit.i, hit.j);
-        if (at) {
-          cam.current.x = at.x;
-          cam.current.y = at.y;
-        }
-      }
-    }
+    if (hit && hit.j >= 0) choose({ kind: "world", i: hit.i, j: hit.j }, add);
   };
 
   const mine = world.fleets.filter((f) => f.owner === world.you);
   const ship = mine.find((f) => f.id === fleetId) ?? mine[0] ?? null;
-  const focusShip = (id: number) => {
-    const f = mine.find((row) => row.id === id);
-    if (!f) return;
-    setFleetId(f.id);
-    follow.current = false;
-    cam.current.x = f.x;
-    cam.current.y = f.y;
+  const sync = (next: Mark[], lookAt: Mark | null) => {
+    marksRef.current = next;
+    lookRef.current = lookAt;
+    setMarks(next);
+    setLook(lookAt);
+    peek.current = false;
+    follow.current = true;
+    const wing = [...next].reverse().find((m) => m.kind === "wing");
+    if (wing && wing.kind === "wing") setFleetId(wing.id);
+    const worldMark = [...next].reverse().find((m) => m.kind === "world");
+    if (worldMark && worldMark.kind === "world") {
+      setSel({ i: worldMark.i, j: worldMark.j });
+      selRef.current = { i: worldMark.i, j: worldMark.j };
+      sysRef.current = { i: worldMark.i, j: 0, body: worldMark.j };
+      const owned = worldRef.current.planets.find((p) => p.sunId === worldMark.i && p.pj === worldMark.j && p.owner === worldRef.current.you);
+      setPlanetId(owned ? owned.id : null);
+    }
+    if (lookAt) {
+      const at = spotOf(worldRef.current, lookAt);
+      if (at) {
+        cam.current.x = at.x;
+        cam.current.y = at.y;
+      }
+    }
   };
+  const choose = (mark: Mark, add: boolean) => {
+    const prev = marksRef.current;
+    const next = !add
+      ? [mark]
+      : prev.some((m) => markKey(m) === markKey(mark))
+        ? prev.filter((m) => markKey(m) !== markKey(mark))
+        : [...prev, mark];
+    const kept = lookRef.current && next.some((m) => markKey(m) === markKey(lookRef.current as Mark)) ? lookRef.current : null;
+    const lookAt = !add ? mark : kept ?? [...next].reverse().find((m) => m.kind === "world") ?? next[next.length - 1] ?? null;
+    sync(next, lookAt);
+  };
+  const focusShip = (id: number) => choose({ kind: "wing", id }, false);
   const give = (command: "move" | "patrol" | "waypoint" | "stop" | "file" | "pack", id: number, i = -1, j = -1) => {
     const result = commandFleet(worldRef.current, id, command, i, j);
     worldRef.current = result.world;
@@ -380,17 +508,51 @@ export function View() {
   const bad = /^(no |not |empty |already |bad )/.test(note);
   const yours = world.planets.filter((p) => p.owner === world.you && p.body === "planet");
   const held = yours.find((p) => p.id === planetId) ?? yours[0] ?? null;
-  const look = (sunId: number, pj: number) => {
-    setSel({ i: sunId, j: pj });
-    sysRef.current = { i: sunId, j: 0, body: pj };
-    follow.current = true;
-    const at = bodyAt(sunId, pj);
-    if (at) {
-      cam.current.x = at.x;
-      cam.current.y = at.y;
+  const lookAtWorld = (sunId: number, pj: number) => choose({ kind: "world", i: sunId, j: pj }, false);
+  const orderOne = (id: number, command: "move" | "patrol" | "waypoint" | "stop" | "file" | "pack", i = -1, j = -1, stance = "") => {
+    const result = commandFleet(worldRef.current, id, command, i, j);
+    const next = stance
+      ? { ...result.world, fleets: result.world.fleets.map((f) => (f.id === id ? { ...f, stance } : f)) }
+      : result.world;
+    worldRef.current = next;
+    setWorld(next);
+    setMenu(null);
+  };
+  const openAt = (canvas: HTMLCanvasElement, clientX: number, clientY: number) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const k = cam.current.k;
+    const x = (px - rect.width / 2) / k + cam.current.x;
+    const y = (py - rect.height / 2) / k + cam.current.y;
+    const wld = worldRef.current;
+    let bestF: Fleet | null = null;
+    let bestD = 36 * 36;
+    for (const f of wld.fleets) {
+      if (f.owner !== wld.you) continue;
+      const sx = (f.x - cam.current.x) * k + rect.width / 2;
+      const sy = (f.y - cam.current.y) * k + rect.height / 2;
+      const d = (sx - px) ** 2 + (sy - py) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        bestF = f;
+      }
     }
-    const owned = worldRef.current.planets.find((p) => p.sunId === sunId && p.pj === pj);
-    setPlanetId(owned ? owned.id : null);
+    const spot = { x: Math.min(px, rect.width - 228), y: Math.min(py, rect.height - 40) };
+    if (bestF) {
+      setMenu({ ...spot, kind: "wing", id: bestF.id, name: shipPlate(bestF).title });
+      return;
+    }
+    const hit = pickBody(x, y, 48 / Math.max(k, 0.001), sight(wld));
+    if (hit && hit.j >= 0) {
+      setMenu({ ...spot, kind: "world", i: hit.i, j: hit.j, name: hit.code });
+      return;
+    }
+    setMenu(null);
+  };
+  const openMenu = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
+    openAt(e.currentTarget, e.clientX, e.clientY);
   };
   const apply = (next: World) => {
     worldRef.current = next;
@@ -447,6 +609,7 @@ export function View() {
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        onContextMenu={openMenu}
       />
       <Hud
         world={world}
@@ -460,7 +623,11 @@ export function View() {
         bad={bad}
         yours={yours}
         onFocusShip={focusShip}
-        onLook={look}
+        onLook={lookAtWorld}
+        onChoose={choose}
+        onLookAt={(mark) => sync(marksRef.current.some((m) => markKey(m) === markKey(mark)) ? marksRef.current : [...marksRef.current, mark], mark)}
+        marks={marks}
+        look={look}
         onMode={setMode}
         onGive={(command, id) => give(command, id)}
         onAssignGroup={(slot) => {
@@ -476,11 +643,56 @@ export function View() {
           apply(layKeel(worldRef.current, held.id, hull));
         }}
         onStudy={(line) => apply(study(worldRef.current, line))}
+        onScout={() => {
+          if (!ship) return;
+          apply(scoutDark(worldRef.current, ship.id).world);
+        }}
         speed={speed}
         onSpeed={setPace}
         onSave={saveMatch}
         onLoad={loadMatch}
       />
+      {menu ? (
+        <div className="hud-menu" style={{ left: menu.x, top: menu.y }}>
+          <div className="hud-menu-head">
+            <b>{menu.name.toUpperCase()}</b>
+            <span>{menu.kind === "world" ? worldTag(world, menu.i, menu.j) : "THIS WING ONLY"}</span>
+          </div>
+          {menu.kind === "world" ? (
+            <>
+              <button type="button" onClick={() => { const mark: Mark = { kind: "world", i: menu.i, j: menu.j }; sync(marksRef.current.some((m) => markKey(m) === markKey(mark)) ? marksRef.current : [...marksRef.current, mark], mark); setMenu(null); }}>LOOK</button>
+              {!menu.cls ? (
+                Object.entries(kindCounts(mine)).filter(([, n]) => n > 0).map(([cls, n]) => (
+                  <button key={cls} type="button" onClick={() => setMenu({ ...menu, cls })}>{`${cls.toUpperCase()} · ${n}`}</button>
+                ))
+              ) : (
+                <>
+                  <button type="button" onClick={() => setMenu({ ...menu, cls: undefined })}>KINDS</button>
+                  {orderedWings(mine, marks).filter((wing) => wingKind(wing) === menu.cls).slice(0, 8).map((wing) => (
+                    <div key={wing.id} className="hud-menu-ship">
+                      <b>{shipPlate(wing).title.toUpperCase()}</b>
+                      <span>{wingDuty(wing)}</span>
+                      <div>
+                        {actsFor(wing).map((act) => (
+                          <button key={act} type="button" onClick={() => orderOne(wing.id, "move", menu.i, menu.j, act)}>{act.toUpperCase()}</button>
+                        ))}
+                        <button type="button" onClick={() => orderOne(wing.id, "patrol", menu.i, menu.j)}>PATROL</button>
+                      </div>
+                    </div>
+                  ))}
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={() => { const mark: Mark = { kind: "wing", id: menu.id }; sync(marksRef.current.some((m) => markKey(m) === markKey(mark)) ? marksRef.current : [...marksRef.current, mark], mark); setMenu(null); }}>LOOK</button>
+              <button type="button" onClick={() => { choose({ kind: "wing", id: menu.id }, false); setMenu(null); }}>ONLY THIS</button>
+              <button type="button" onClick={() => orderOne(menu.id, "stop")}>STOP</button>
+              <button type="button" onClick={() => { apply(scoutDark(worldRef.current, menu.id).world); setMenu(null); }}>SCOUT THE DARK</button>
+            </>
+          )}
+        </div>
+      ) : null}
     </main>
   );
 }
@@ -504,16 +716,16 @@ function drawWing(ctx: CanvasRenderingContext2D, x: number, y: number, color: st
   }
 }
 
-function drawMini(ctx: CanvasRenderingContext2D, w: number, h: number, cx: number, cy: number, k: number) {
-  const mw = 112;
-  const mh = 84;
-  const x = w - mw - 8;
-  const y = w < 720 ? 100 : 56;
-  ctx.fillStyle = "#0c1014";
+function drawMini(ctx: CanvasRenderingContext2D, w: number, h: number, cx: number, cy: number, k: number, seen: string[]) {
+  const mw = 72;
+  const mh = 48;
+  const x = 8;
+  const y = h - mh - 30;
+  ctx.fillStyle = "rgba(8,8,6,0.45)";
   ctx.strokeStyle = "#3a181c";
   ctx.fillRect(x, y, mw, mh);
   ctx.strokeRect(x, y, mw, mh);
-  drawSunMap(ctx, x, y, mw, mh);
+  drawSunMap(ctx, x, y, mw, mh, seen);
   const span = GAL_SPAN;
   const half = span / 2;
   const vx = x + ((cx - w / 2 / k + half) / span) * mw;

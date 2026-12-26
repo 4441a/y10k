@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { LINES, shipFile, shipPlate, type Fleet, type Planet, type World } from "@/wsa/galaxy";
+import { useMemo, useState, type ReactNode } from "react";
+import { LINES, bodyAt, chartedWorlds, kindCounts, shipFile, shipPlate, sight, wingKind, type Fleet, type Planet, type World } from "@/wsa/galaxy";
+
+type Mark = { kind: "world"; i: number; j: number } | { kind: "wing"; id: number };
 import { catalog, type Leaf } from "@/wsa/paper";
 
 type Order = "move" | "patrol" | "waypoint" | "stop" | "file" | "pack";
@@ -37,7 +39,7 @@ function Hit({
   title,
 }: {
   className?: string;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   pressed?: boolean;
   disabled?: boolean;
   children: ReactNode;
@@ -70,12 +72,17 @@ export function Hud({
   yours,
   onFocusShip,
   onLook,
+  onChoose,
+  onLookAt,
+  marks,
+  look,
   onMode,
   onGive,
   onAssignGroup,
   onBuild,
   onKeel,
   onStudy,
+  onScout,
   speed,
   onSpeed,
   onSave,
@@ -93,26 +100,61 @@ export function Hud({
   yours: Planet[];
   onFocusShip: (id: number) => void;
   onLook: (sunId: number, pj: number) => void;
+  onChoose: (mark: Mark, add: boolean) => void;
+  onLookAt: (mark: Mark) => void;
+  marks: Mark[];
+  look: Mark | null;
   onMode: (mode: "move" | "patrol" | "waypoint" | null) => void;
   onGive: (command: Order, id: number) => void;
   onAssignGroup: (slot: number) => void;
   onBuild: (what: BuildKind) => void;
   onKeel: (hull: Hull) => void;
   onStudy: (line: string) => void;
+  onScout: () => void;
   speed: 0 | 1 | 2;
   onSpeed: (speed: 0 | 1 | 2) => void;
   onSave: () => void;
   onLoad: () => void;
 }) {
-  const [dockOpen, setDockOpen] = useState(true);
-  const [open, setOpen] = useState<Record<string, boolean>>({ fleets: true });
+  const [dockOpen, setDockOpen] = useState(false);
+  const [sideOpen, setSideOpen] = useState(false);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const [nest, setNest] = useState<Record<string, boolean>>({});
+  const [kind, setKind] = useState<string | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
   const plates = useMemo(() => catalog(), []);
-
-  useEffect(() => {
-    if (window.innerWidth < 720) setDockOpen(false);
-  }, []);
+  const lookKey = look ? (look.kind === "wing" ? `w${look.id}` : `p${look.i}:${look.j}`) : "";
+  const here = look?.kind === "world" ? bodyAt(look.i, look.j) : look?.kind === "wing" ? world.fleets.find((f) => f.id === look.id) ?? null : null;
+  const sunId = look?.kind === "world" ? look.i : look?.kind === "wing" ? world.fleets.find((f) => f.id === look.id)?.holdI ?? -1 : -1;
+  const near: { key: string; title: string; meta: string; mark: Mark }[] = [];
+  if (here && sunId >= 0 && sight(world).includes(String(sunId))) {
+    const seen = new Set<string>();
+    const pushWorld = (i: number, j: number, name: string, tag: string) => {
+      const key = `p${i}:${j}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const at = bodyAt(i, j);
+      const d = at ? Math.hypot(at.x - here.x, at.y - here.y) : 0;
+      near.push({ key, title: name.toUpperCase(), meta: `${tag} · ${d >= 1000 ? `${(d / 1000).toFixed(1)}K` : Math.round(d)}`, mark: { kind: "world", i, j } });
+    };
+    for (const p of yours) if (p.sunId === sunId) pushWorld(p.sunId, p.pj, p.name, "YOURS");
+    for (const p of chartedWorlds(world)) if (p.i === sunId) pushWorld(p.i, p.j, p.name, p.owner ? "HELD" : "OPEN");
+  }
+  if (here) {
+    for (const f of mine) {
+      const d = Math.hypot(f.x - here.x, f.y - here.y);
+      if (f.holdI !== sunId && d > 8000) continue;
+      near.push({ key: `w${f.id}`, title: shipPlate(f).title.toUpperCase(), meta: `WING · ${d >= 1000 ? `${(d / 1000).toFixed(1)}K` : Math.round(d)}`, mark: { kind: "wing", id: f.id } });
+    }
+  }
+  const selected = marks.map((mark) => {
+    if (mark.kind === "wing") {
+      const wing = world.fleets.find((f) => f.id === mark.id);
+      return { key: `w${mark.id}`, title: wing ? shipPlate(wing).title.toUpperCase() : "WING", meta: "WING", mark };
+    }
+    const at = bodyAt(mark.i, mark.j);
+    return { key: `p${mark.i}:${mark.j}`, title: (at?.name ?? "WORLD").toUpperCase(), meta: "WORLD", mark };
+  });
 
   const toggle = (id: string) => setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
   const toggleNest = (id: string) => setNest((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -179,12 +221,7 @@ export function Hud({
         <Hit className="hud-order hud-toggle" pressed={dockOpen} onClick={() => setDockOpen((v) => !v)}>
           {dockOpen ? "HIDE" : "DOCK"}
         </Hit>
-        {note ? <p className={`hud-note self-center${bad ? " is-bad" : ""}`}>{note.toUpperCase()}</p> : null}
       </header>
-
-      {mode ? (
-        <p className="hud-hint">{mode.toUpperCase()} ARMED · CLICK A WORLD · ENTER CONFIRMS</p>
-      ) : null}
 
       {dockOpen ? (
         <aside className="hud-dock">
@@ -205,7 +242,7 @@ export function Hud({
                   id={`fleet-${f.id}`}
                   title={plate.title.toUpperCase()}
                   meta={plate.role.toUpperCase()}
-                  open={!!nest[`fleet-${f.id}`] || fleetId === f.id}
+                  open={!!nest[`fleet-${f.id}`]}
                   selected={fleetId === f.id}
                   onToggle={toggleNest}
                   onSelect={() => onFocusShip(f.id)}
@@ -268,7 +305,7 @@ export function Hud({
               })}
             </Section>
 
-            <Section id="worlds" title="WORLDS" meta={`${yours.length} HELD`} open={!!open.worlds} onToggle={toggle}>
+            <Section id="worlds" title="MY WORLDS" meta={`${yours.length} HELD · FOCUS`} open={!!open.worlds} onToggle={toggle}>
               {yours.map((p) => (
                 <Row
                   key={p.id}
@@ -276,6 +313,19 @@ export function Hud({
                   meta={`${p.kind.toUpperCase()} · M${p.mines} L${p.labs} Y${p.yards} G${p.ground}`}
                   pressed={planet?.id === p.id}
                   onClick={() => onLook(p.sunId, p.pj)}
+                />
+              ))}
+            </Section>
+
+            <Section id="charted" title="CHARTED" meta="EXPLORED · FOCUS" open={!!open.charted} onToggle={toggle}>
+              <Row title="SCOUT THE DARK" meta={ship ? "NEAREST UNSEEN STAR" : "SELECT A WING"} onClick={onScout} />
+              {chartedWorlds(world).map((p) => (
+                <Row
+                  key={`${p.i}-${p.j}`}
+                  title={p.name.toUpperCase()}
+                  meta={p.owner ? `HELD BY ${p.owner.toUpperCase()} · FORCE` : "OPEN · COLONY"}
+                  pressed={planet != null && planet.sunId === p.i && planet.pj === p.j}
+                  onClick={() => onLook(p.i, p.j)}
                 />
               ))}
             </Section>
@@ -353,6 +403,56 @@ export function Hud({
           DOCK
         </Hit>
       )}
+      {sideOpen ? (
+      <aside className="hud-side">
+        <div className="hud-dock-head">
+          <span className="hud-caps text-[10px]">SELECTED</span>
+          <button type="button" className="hud-head-btn" onClick={() => setSideOpen(false)}>HIDE</button>
+        </div>
+        <div className="hud-scroll">
+          {selected.length ? selected.map((row) => (
+            <Hit key={row.key} className="hud-row" pressed={row.key === lookKey} onClick={() => onLookAt(row.mark)}>
+              <span>
+                <strong>{row.title}</strong>
+                <em>{row.key === lookKey ? "CAMERA" : row.meta}</em>
+              </span>
+            </Hit>
+          )) : <p className="hud-detail">CLICK A WORLD OR A WING.</p>}
+          <div className="hud-dock-head">
+            <span className="hud-caps text-[10px]">NEIGHBORHOOD</span>
+            <span className="hud-meta">{kind ? kind.toUpperCase() : "BY KIND"}</span>
+          </div>
+          <div className="hud-kinds">
+            {Object.entries(kindCounts(mine)).filter(([, n]) => n > 0).map(([cls, n]) => (
+              <Hit key={cls} className="hud-kind" pressed={kind === cls} onClick={() => setKind(kind === cls ? null : cls)}>
+                {cls.slice(0, 3).toUpperCase()} {n}
+              </Hit>
+            ))}
+          </div>
+          {near.filter((row) => {
+            const mark = row.mark;
+            if (!kind || mark.kind !== "wing") return true;
+            const wing = world.fleets.find((f) => f.id === mark.id);
+            return !!wing && wingKind(wing) === kind;
+          }).slice(0, 12).map((row) => (
+            <Hit key={row.key} className="hud-row" pressed={marks.some((m) => (m.kind === "wing" ? `w${m.id}` : `p${m.i}:${m.j}`) === row.key)} onClick={(e) => onChoose(row.mark, e.shiftKey || e.metaKey)}>
+              <span>
+                <strong>{row.title}</strong>
+                <em>{row.meta}</em>
+              </span>
+            </Hit>
+          ))}
+        </div>
+      </aside>
+      ) : (
+        <Hit className="hud-tab hud-look" onClick={() => setSideOpen(true)}>LOOK</Hit>
+      )}
+      <footer className="hud-status">
+        <span>{look?.kind === "world" ? (bodyAt(look.i, look.j)?.name ?? "WORLD").toUpperCase() : look?.kind === "wing" ? (world.fleets.find((f) => f.id === look.id) ? shipPlate(world.fleets.find((f) => f.id === look.id)!).title.toUpperCase() : "WING") : "NOTHING"}</span>
+        <span>{ship ? `${shipPlate(ship).code} · ${ship.eta > 0 ? ship.stance.toUpperCase() : "HOLDING"}` : "NO WING"}</span>
+        {mode ? <span>{mode.toUpperCase()} ARMED</span> : null}
+        {note ? <span className={bad ? "is-bad" : ""}>{note.toUpperCase()}</span> : null}
+      </footer>
     </div>
   );
 }
