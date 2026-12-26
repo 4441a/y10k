@@ -1062,6 +1062,9 @@ export type Fleet = {
   form: "pack" | "file";
   homeI: number;
   homeJ: number;
+  holdI: number;
+  holdJ: number;
+  phase: number;
   queue: { ti: number; tj: number }[];
 };
 
@@ -1199,13 +1202,49 @@ export function bodyLabel(kind: string, hue: string) {
   return "mineral";
 }
 
-function wingOf(owner: string, x: number, y: number, id: number, colony: number, fighter: number): Fleet {
+function wingOf(owner: string, x: number, y: number, id: number, colony: number, fighter: number, holdI: number, holdJ: number): Fleet {
   return {
-    id, name: owner === "You" ? "Colony" : `${owner} wing`, owner,
+    id, name: owner === "You" ? "Skijlnienits" : `${owner} wing`, owner,
     x, y, tx: x, ty: y, eta: 0, ti: -1, tj: -1,
-    scout: 0, fighter, bomber: 0, frigate: 0, colony,
+    scout: owner === "You" ? 0 : 1, fighter, bomber: 0, frigate: 0, colony,
     baseEff: 40, realEff: 40, exp: "Green", stance: "Normal",
-    form: "pack", homeI: -1, homeJ: -1, queue: [],
+    form: "pack", homeI: -1, homeJ: -1, holdI, holdJ, phase: id * 0.7, queue: [],
+  };
+}
+
+export function factionTag(owner: string) {
+  if (owner === "You") return "SE";
+  if (owner === "Wisp") return "WI";
+  return owner.slice(0, 2).toUpperCase();
+}
+
+export function shipPlate(fleet: Fleet) {
+  const hull = fleet.colony > 0 ? ["C-12", "the colony ship"] : fleet.frigate > 0 ? ["R-16", "the frigate"] : fleet.bomber > 0 ? ["B-09", "the bomber"] : fleet.scout > 0 ? ["S-04", "the scout"] : ["F-08", "the fighter"];
+  const code = `${hull[0].replace("-", "")}${factionTag(fleet.owner)}`;
+  return { code, role: hull[1], title: `${fleet.name} ${code}` };
+}
+
+const HULL_FILE: Record<string, { velocity: number; cargo: number; capacity: number; exosystem: number }> = {
+  colony: { velocity: 22, cargo: 40, capacity: 160, exosystem: 36 },
+  scout: { velocity: 46, cargo: 4, capacity: 220, exosystem: 78 },
+  fighter: { velocity: 40, cargo: 2, capacity: 120, exosystem: 30 },
+  bomber: { velocity: 30, cargo: 4, capacity: 130, exosystem: 26 },
+  frigate: { velocity: 28, cargo: 10, capacity: 160, exosystem: 40 },
+};
+
+export function shipFile(fleet: Fleet, propulsion = 0, fuel = 0) {
+  const plate = shipPlate(fleet);
+  const key = fleet.colony > 0 ? "colony" : fleet.frigate > 0 ? "frigate" : fleet.bomber > 0 ? "bomber" : fleet.scout > 0 ? "scout" : "fighter";
+  const spec = HULL_FILE[key];
+  return {
+    ...plate,
+    yours: fleet.owner === "You",
+    velocity: spec.velocity,
+    acceleration: propulsion,
+    boost: fuel,
+    cargo: spec.cargo,
+    exosystem: spec.exosystem,
+    capacity: spec.capacity,
   };
 }
 
@@ -1233,7 +1272,7 @@ export function makeWorld(galaxy: string, easy = true): World {
     const db = (b.x - sol.x) ** 2 + (b.y - sol.y) ** 2;
     return da - db;
   });
-  const fleets: Fleet[] = [wingOf("You", homeAt.x, homeAt.y, 1, 1, 0)];
+  const fleets: Fleet[] = [wingOf("You", homeAt.x, homeAt.y, 1, 1, 0, sol.id, homeJ)];
   let fid = 2;
   const rivalNames = easy ? ["Wisp"] : ["Red", "Green", "Blue"];
   rivalNames.forEach((name, n) => {
@@ -1248,7 +1287,7 @@ export function makeWorld(galaxy: string, easy = true): World {
       row.pop = 200;
     }
     planets.push(row);
-    fleets.push(wingOf(name, row.sx, row.sy, fid, easy ? 0 : 1, easy ? 0 : 4));
+    fleets.push(wingOf(name, row.sx, row.sy, fid, easy ? 0 : 1, easy ? 0 : 4, sun.id, pj));
     fid += 1;
   });
   return {
@@ -1394,12 +1433,12 @@ export function glide(world: World, _day: number, dt: number): World {
     const dx = f.tx - f.x;
     const dy = f.ty - f.y;
     const dist = Math.hypot(dx, dy);
-    if (f.eta > 0 && dist > 480) {
-      const stepN = Math.min(280 * dt, dist);
+    if (f.eta > 0 && dist > 12) {
+      const stepN = Math.min(42 * dt, dist);
       f = { ...f, x: f.x + (dx / dist) * stepN, y: f.y + (dy / dist) * stepN, eta: Math.max(1, Math.ceil((dist - stepN) / 40)) };
       changed = true;
     } else if (f.eta > 0) {
-      f = { ...f, x: f.tx, y: f.ty, eta: 0 };
+      f = { ...f, x: f.tx, y: f.ty, eta: 0, holdI: f.ti, holdJ: f.tj };
       const landed = land(f, nextPlanets, world);
       f = landed.fleet;
       nextPlanets = landed.planets;
@@ -1413,6 +1452,20 @@ export function glide(world: World, _day: number, dt: number): World {
         f = { ...f, queue: f.queue.slice(1), ti: next.ti, tj: next.tj, eta: 1, stance: "Waypoint" };
       }
       changed = true;
+    } else {
+      if (f.holdI < 0) {
+        const near = closestPlanets(f.x, f.y, 1)[0];
+        if (near) f = { ...f, holdI: near.i, holdJ: near.j };
+      }
+      const sun = SUNS[f.holdI];
+      const body = sun?.planets[f.holdJ];
+      const parked = body ? planetXY(sun, body) : sun ? { x: sun.x, y: sun.y } : null;
+      if (parked && sun) {
+        const rad = (body ? bodyWorld(sun.scale, body.size) : gravOf(sun.scale).core * 0.45) * 2.6;
+        const phase = f.phase + dt * 0.08;
+        f = { ...f, phase, x: parked.x + Math.cos(phase) * rad, y: parked.y + Math.sin(phase) * rad * 0.72 };
+        changed = true;
+      }
     }
     if (f.scout + f.fighter + f.bomber + f.frigate + f.colony > 0) fleets.push(f);
   }
@@ -1588,7 +1641,7 @@ export function layKeel(world: World, planetId: number, hull: "scout" | "fighter
   let fleet = world.fleets.find((f) => f.owner === world.you);
   let fleets = world.fleets;
   if (!fleet) {
-    fleet = wingOf("You", planet.sx, planet.sy, Math.max(0, ...world.fleets.map((f) => f.id)) + 1, 0, 0);
+    fleet = wingOf("You", planet.sx, planet.sy, Math.max(0, ...world.fleets.map((f) => f.id)) + 1, 0, 0, planet.sunId, planet.pj);
     fleets = [...fleets, fleet];
   }
   fleets = fleets.map((f) => (f.id === fleet!.id ? { ...f, [hull]: f[hull] + 1 } : f));
