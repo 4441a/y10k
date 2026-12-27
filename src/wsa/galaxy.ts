@@ -1312,6 +1312,25 @@ export function shipFile(fleet: Fleet, propulsion = 0, fuel = 0) {
   };
 }
 
+export type StatMod = { velocity: number; cargo: number; capacity: number; exosystem: number };
+
+export function shipSheet(fleet: Fleet, world: World) {
+  const file = shipFile(fleet, world.tech.Propulsion ?? 0, world.tech.Fuel ?? 0);
+  const here = fleet.eta === 0 ? world.planets.find((p) => p.body === "planet" && p.sunId === fleet.ti && p.pj === fleet.tj) : undefined;
+  const planet: StatMod = { velocity: 0, cargo: 0, capacity: 0, exosystem: 0 };
+  if (here) {
+    if (here.hue === "habitat") planet.velocity += 2;
+    if (here.hue === "mineral") planet.cargo += 4;
+    if (here.hue === "fuel") planet.capacity += 8;
+    if (here.hue === "spice") planet.exosystem += 6;
+  }
+  const extra = Math.max(0, fleet.scout + fleet.fighter + fleet.bomber + fleet.frigate + fleet.colony - 1);
+  const fitting: StatMod = { velocity: extra, cargo: 0, capacity: extra * 2, exosystem: 0 };
+  const find: StatMod = { velocity: 0, cargo: 0, capacity: 0, exosystem: 0 };
+  const base: StatMod = { velocity: file.velocity, cargo: file.cargo, capacity: file.capacity, exosystem: file.exosystem };
+  return { file, posted: here?.name ?? "", base, planet, fitting, find };
+}
+
 export function makeWorld(galaxy: string, easy = true): World {
   const sol = SUNS.find((s) => s.name === "Sol") ?? SUNS[0];
   const homeJ = Math.max(0, sol.planets.findIndex((p) => p.hue === "habitat"));

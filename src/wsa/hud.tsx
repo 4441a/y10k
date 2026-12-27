@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { LINES, bodyAt, books, chartedWorlds, kindCounts, shipFile, shipPlate, sight, wingKind, type Fleet, type Planet, type World } from "@/wsa/galaxy";
+import { LINES, bodyAt, books, chartedWorlds, kindCounts, shipFile, shipPlate, shipSheet, sight, wingKind, type Fleet, type Planet, type StatMod, type World } from "@/wsa/galaxy";
 
 type Mark = { kind: "world"; i: number; j: number } | { kind: "wing"; id: number };
 import { catalog, type Leaf } from "@/wsa/paper";
@@ -235,7 +235,7 @@ export function Hud({
             <Section id="fleets" title="FLEETS" meta={`${mine.length} WINGS`} open={!!open.fleets} onToggle={toggle}>
               {mine.map((f) => {
                 const plate = shipPlate(f);
-                const file = shipFile(f, world.tech.Propulsion ?? 0, world.tech.Fuel ?? 0);
+                const sheet = shipSheet(f, world);
                 return (
                 <Nest
                   key={f.id}
@@ -247,14 +247,23 @@ export function Hud({
                   onToggle={toggleNest}
                   onSelect={() => onFocusShip(f.id)}
                 >
+                  <p className="hud-detail">BASE, THEN PLANET, FITTING, FIND.</p>
+                  <div className="hud-buff hud-buff-key">
+                    <span />
+                    <span>BASE</span>
+                    <span className="hud-green">PLANET</span>
+                    <span className="hud-ochre">FITTING</span>
+                    <span className="hud-find">FIND</span>
+                    <span>NOW</span>
+                  </div>
+                  {(["velocity", "cargo", "capacity", "exosystem"] as const).map((stat) => (
+                    <BuffRow key={stat} label={stat.toUpperCase()} base={sheet.base} planet={sheet.planet} fitting={sheet.fitting} find={sheet.find} stat={stat} />
+                  ))}
+                  <Row title="ACCELERATION" meta={String(sheet.file.acceleration)} />
+                  <Row title="BOOST" meta={String(sheet.file.boost)} />
+                  <Row title="POSTED" meta={sheet.posted ? sheet.posted.toUpperCase() : "UNDERWAY"} />
                   {(
                     [
-                      ["VELOCITY", file.velocity],
-                      ["ACCELERATION", file.acceleration],
-                      ["BOOST", file.boost],
-                      ["CARGO", file.cargo],
-                      ["EXOSYSTEM", file.exosystem],
-                      ["CAPACITY", file.capacity],
                       ["SCOUT", f.scout],
                       ["FIGHTER", f.fighter],
                       ["BOMBER", f.bomber],
@@ -460,6 +469,38 @@ export function Hud({
         {mode ? <span>{mode.toUpperCase()} ARMED</span> : null}
         {note ? <span className={bad ? "is-bad" : ""}>{note.toUpperCase()}</span> : null}
       </footer>
+    </div>
+  );
+}
+
+function plus(n: number) {
+  return n > 0 ? `+${n}` : "—";
+}
+
+function BuffRow({
+  label,
+  stat,
+  base,
+  planet,
+  fitting,
+  find,
+}: {
+  label: string;
+  stat: keyof StatMod;
+  base: StatMod;
+  planet: StatMod;
+  fitting: StatMod;
+  find: StatMod;
+}) {
+  const now = base[stat] + planet[stat] + fitting[stat] + find[stat];
+  return (
+    <div className="hud-buff">
+      <span>{label}</span>
+      <span>{base[stat]}</span>
+      <span className="hud-green">{plus(planet[stat])}</span>
+      <span className="hud-ochre">{plus(fitting[stat])}</span>
+      <span className="hud-find">{plus(find[stat])}</span>
+      <span>{now}</span>
     </div>
   );
 }

@@ -384,6 +384,28 @@
   line-height: 1.45;
 }
 
+.hud-buff {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(5, minmax(0, 0.7fr));
+  gap: 2px;
+  align-items: center;
+  padding: 2px 10px 2px 12px;
+  border-bottom: 1px solid var(--hud-line);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-buff-key {
+  color: var(--hud-mute);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.hud-green { color: #7dba45; }
+.hud-ochre { color: #c4843a; }
+.hud-find { color: #e4d2b0; }
+
 .hud-tab {
   pointer-events: auto;
   min-width: 44px;
