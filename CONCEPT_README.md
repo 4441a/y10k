@@ -703,12 +703,15 @@ Written into [`whitepaper.md`](whitepaper.md) after v1.00. The map can show a sh
 - **Archaeology.** A used world can be dug for what was there. A dig is not a mine.
 - **Continuous transport.** Transport hulls keep a circuit between the worlds you hold. They carry cargo and, later, tourists. They do not drag war wings with them.
 - **Industry is power.** Harvesting, refining, converting, transforming, transporting, and extracting each generate energy. The chain is the balance: a commander who is behind in ships can stay in the match by working it, and a commander who only fights runs short.
+- **Traffic is an arrival.** A cargo, a person, a visitor, or a find that lands this tick is traffic. That is what feeds power. A hull that only sits on the route is not. Workers and transports take the next job on their own.
+- **Siege, as in Civilization V.** Bombardment brings an adversary world's wall down. It does not take the world. A hull has to land once the wall is low. The world shoots back. After the fall, income is cut until resistance ends. A ranged wing never captures by itself.
+- **The books.** The catalog lists the worlds you hold and the works on them, with the income each one pays this tick. The net on that page is the net on the bar. Reference plates stay underneath. Spend per tick is still none.
 
 ### 14.3 The tactical HUD dock branch
 
 The collapsible tactical dock was developed on [`cursor/tactical-hud-dock-f72a`](https://github.com/4441a/y10k/tree/cursor/tactical-hud-dock-f72a). That work replaced a catalog overlay with a hideable command dock so the galaxy could stay clear.
 
-`main` has since carried that dock forward: live construction, production, research, pause, speed, save, load, and a catalog marked REF. The branch remains the named home of the dock pass.
+`main` has since carried that dock forward: live construction, production, research, pause, speed, save, load, and a books page over the old reference catalog. The branch remains the named home of the dock pass.
 
 ### 14.4 Aether Relay (`wsa-game-core`)
 
