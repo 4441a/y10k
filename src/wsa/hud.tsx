@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { LINES, bodyAt, chartedWorlds, kindCounts, shipFile, shipPlate, sight, wingKind, type Fleet, type Planet, type World } from "@/wsa/galaxy";
+import { LINES, bodyAt, books, chartedWorlds, kindCounts, shipFile, shipPlate, sight, wingKind, type Fleet, type Planet, type World } from "@/wsa/galaxy";
 
 type Mark = { kind: "world"; i: number; j: number } | { kind: "wing"; id: number };
 import { catalog, type Leaf } from "@/wsa/paper";
@@ -389,8 +389,15 @@ export function Hud({
               ))}
             </Section>
 
-            <Section id="catalog" title="CATALOG" meta="REF" open={!!open.catalog} onToggle={toggle}>
-              <p className="hud-detail">WHITEPAPER PLATES. THESE ROWS ARE REFERENCE, NOT LIVE ORDERS.</p>
+            <Section id="catalog" title="BOOKS" meta="LEDGER" open={!!open.catalog} onToggle={toggle}>
+              <p className="hud-detail">
+                {`NET +${Math.floor(world.rate.credits)} CR  +${Math.floor(world.rate.minerals)} MIN  +${Math.floor(world.rate.crystals)} CRY  +${Math.floor(world.rate.gases)} GAS`}
+              </p>
+              <p className="hud-detail">LIVE WORKS ON YOUR WORLDS. NOTHING IS SPENT PER TICK YET.</p>
+              {books(world).map((row) => (
+                <Row key={row.key} title={`${row.where} · ${row.work}`.toUpperCase()} meta={`${row.give}  ${row.take}`} />
+              ))}
+              <p className="hud-detail">REFERENCE PLATES. NOT LIVE ORDERS.</p>
               {plates.map((node) => (
                 <CatalogNode key={node.id} node={node} nest={nest} onToggle={toggleNest} onDetail={setDetail} />
               ))}

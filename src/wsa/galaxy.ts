@@ -1378,6 +1378,31 @@ function rates(planets: Planet[]) {
   };
 }
 
+export type BookRow = { key: string; where: string; work: string; give: string; take: string };
+
+function num(n: number) {
+  const r = Math.round(n * 10) / 10;
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+}
+
+export function books(world: World): BookRow[] {
+  const rows: BookRow[] = [];
+  for (const p of world.planets) {
+    if (p.owner !== world.you || p.body !== "planet") continue;
+    const cr = p.pop / 20;
+    const min = (p.hue === "mineral" ? 40 : 8) * p.mines;
+    const cry = (p.hue === "spice" ? 18 : 4) * p.labs;
+    const gas = (p.hue === "fuel" ? 30 : 3) * Math.max(1, p.energy / 20);
+    rows.push({ key: `${p.id}-pop`, where: p.name, work: `people ${Math.round(p.pop)}`, give: `+${num(cr)} CR`, take: "—" });
+    if (p.mines > 0) rows.push({ key: `${p.id}-min`, where: p.name, work: `mines ${p.mines}`, give: `+${num(min)} MIN`, take: "—" });
+    if (p.labs > 0) rows.push({ key: `${p.id}-lab`, where: p.name, work: `labs ${p.labs}`, give: `+${num(cry)} CRY`, take: "—" });
+    if (p.yards > 0) rows.push({ key: `${p.id}-yrd`, where: p.name, work: `yards ${p.yards}`, give: "—", take: "—" });
+    if (p.ground > 0) rows.push({ key: `${p.id}-gun`, where: p.name, work: `guns ${p.ground}`, give: "—", take: "—" });
+    rows.push({ key: `${p.id}-gas`, where: p.name, work: "fuel tap", give: `+${num(gas)} GAS`, take: "—" });
+  }
+  return rows;
+}
+
 export function step(world: World): World {
   const rate = rates(world.planets);
   let next: World = {
