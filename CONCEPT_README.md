@@ -150,7 +150,7 @@ The match is fully mouse-driven:
 
 Hotkeys follow focus. Number keys **1–9** recall fleet groups. **Ctrl** or **Cmd** with a number binds the selected wing to that group. The intended full design goes further: when Overview, Market, Research, or the galaxy viewport has focus, the same keys change meaning so the commander never leaves the desk they are using.
 
-Right-click orders belong to the full tactical design: a selected fleet, a right-click on a world, and a short order menu. The live match currently issues orders from the bar, the dock, and a click on a world after the order is armed.
+Right-click, or a long press on a touchscreen, opens a short menu on that world or wing. The menu lists hull kinds and only the acts that kind can do. The order names one wing. The other wings keep their own courses. The bar can still arm Move, Patrol, or Waypoint for the wing the camera is on.
 
 ### 4.6 The live command bar
 
@@ -243,7 +243,7 @@ Fleets you cannot see do not draw on your map. Worlds you have not surveyed do n
 
 ### 5.4 The live match today
 
-The live galaxy is fully drawn. You can pan, zoom, and select any star or world on the field. Rival wings and held worlds appear when they exist. Fog, listening posts, and the cartography gate are part of the intended design and are catalogued; they are not yet the opening of the live match.
+v1.00 opens blind. You see your own star and the worlds of any star a wing of yours has reached. Everything else stays dark, including rival wings that are not in a charted star. A scout sent into the dark charts the next nearest star when it arrives. Listening posts and the Deep Space Cartography gate are still the intended design. They are not what opens the map today. Arriving does.
 
 ---
 
@@ -624,7 +624,13 @@ The live map is a drifting star field, not a static grid.
 - Worlds orbit their star and feel a tidal stretch when another star passes close
 - Four black holes sit on the field
 - A minimap in the corner shows the star field and the current view box
-- Owned worlds wear a box; your worlds also wear a name
+- Owned worlds wear a standing ring, not only a box
+- **Yours** is a solid cool ring and a name
+- **Adversary** is a solid red ring
+- **Neutral** is a dashed gold ring
+- **Empty** is a faint gray ring: charted, nobody lives there
+- **Used** is a broken gray ring: nobody holds it, but something was built or spent there
+- A shuttle runs a visible circuit between the worlds you hold. It does not pull war wings onto that route
 - Fleets underway draw a course line to their destination
 
 You can follow a world or a fleet, or break follow by dragging the map. Zoom has a floor and a ceiling so the field never collapses into noise or vanishes into empty black.
@@ -652,10 +658,14 @@ This section is the honest inventory. The Concept README describes the full game
 On `main`, a commander can:
 
 - Open a living galaxy and pan, zoom, pinch, and follow
-- See Sol, orbiting worlds, drifting stars, black holes, and a minimap
+- Start blind: only your star is lit, and a wing charts the next star by arriving
+- See Sol, orbiting worlds, drifting stars, black holes, and a minimap of what you have charted
+- Read a world by its ring: yours, adversary, neutral, empty, or used
+- See the shuttle circuit between worlds you hold
 - Start with one held habitat world and one colony wing
-- Select fleets and worlds
-- Issue Move, Patrol, Waypoint, File, Pack, and Stop
+- Select one world or wing, or several, and keep the camera on one of them
+- Right-click or hold a world and order one named wing, by the kind of work that hull can do
+- Issue Move, Patrol, Waypoint, File, Pack, and Stop without sending every selected wing
 - Bind and recall groups 1–9
 - Pause, run at 1x or 2x
 - Save and load the match locally
@@ -673,7 +683,6 @@ The command surface uses square corners, a gold crosshair, gold left-edge hover,
 
 These appear as reference rows or whitepaper notes. They do not yet change the live match:
 
-- Fog of war and the blind start
 - Deep Space Cartography as a map gate
 - Listening posts, ciphertext, headers, and progressive decryption
 - The Linguistics versus Diplomacy split on incoming mail
@@ -685,6 +694,15 @@ These appear as reference rows or whitepaper notes. They do not yet change the l
 - Markets, alliances, diplomacy, spying desks, mail, reports, notes
 - Wallet unlock, signed action chain, CRDT, STAT, SKNS
 - Other human commanders
+
+### 14.2a Remembered in the whitepaper, not yet the match
+
+Written into [`whitepaper.md`](whitepaper.md) after v1.00. The map can show a shuttle and a life number. These rules do not yet pay out:
+
+- **Tourism.** A living world with room and a route can take visitors.
+- **Archaeology.** A used world can be dug for what was there. A dig is not a mine.
+- **Continuous transport.** Transport hulls keep a circuit between the worlds you hold. They carry cargo and, later, tourists. They do not drag war wings with them.
+- **Industry is power.** Harvesting, refining, converting, transforming, transporting, and extracting each generate energy. The chain is the balance: a commander who is behind in ships can stay in the match by working it, and a commander who only fights runs short.
 
 ### 14.3 The tactical HUD dock branch
 
@@ -709,7 +727,7 @@ Until the empire design is fully wired, two languages coexist:
 | Hulls | Five live keels | Eleven units |
 | Research | Fifteen classic lines | Three pillars, thirty-one skills |
 | Stocks | Credits, minerals, crystals, gas | Credits/CRDT, metals, minerals, spice, oil, gas, population, power, research, energy |
-| Map | Fully drawn living galaxy | Blind start, then earned cartography |
+| Map | Blind start; stars light when a wing arrives | Four fog states, then a cartography gate |
 
 The catalog keeps the intended language visible. The live desks only offer what the match can actually do.
 
@@ -741,15 +759,15 @@ The opening line becomes true: hold a world, build, lay keels, grow a fleet, tak
 
 Name one map: the drifting star field. Keep match rules, drawing, and HUD as separate concerns. Bring hull and works plates back as inspectors for live assets.
 
-Then choose, in the open, how far Y10K grows toward Aether Relay. If it grows, add one intended system at a time, starting with fog or a real planet sheet, and only after Stages 1 and 2 feel playable. Rewrite supporting notes so they describe this repository.
+Then choose, in the open, how far Y10K grows toward Aether Relay. The blind start is already the opening of the live match. Next, one intended system at a time, and only after Stages 1 and 2 feel playable. Rewrite supporting notes so they describe this repository.
 
 Construction, Research, and Accounting stop mixing two economies.
 
 ### Stage 4 — Fog, planetary physics, skills, signals, and diplomacy
 
-**Status: staged; prototyped in the Aether Relay whitepaper.**
+**Status: started. The blind opening is live. The rest is still staged.**
 
-Bring the blind start online. Let sensors, scouts, and listening posts lift the shroud. Gate the full galaxy map behind Deep Space Cartography. Give worlds their strategic kinds, two-of-three strata, power bar, life, fuels, and later entropy. Train the three pillars. Let intercepted traffic open from headers to plaintext. Let Diplomacy decide whether a message is only literal or fully meant.
+v1.00 already hides every star you have not reached. A wing charts a star by arriving there. What is still ahead: the four visibility states, sensors and listening posts, and the Deep Space Cartography gate on the full map. Give worlds their strategic kinds, two-of-three strata, power bar, fuels, and later entropy. Life is already a number on a charted world; spending it is only partly in the match. Train the three pillars. Let intercepted traffic open from headers to plaintext. Let Diplomacy decide whether a message is only literal or fully meant.
 
 This is the stage where Y10K becomes the Supreme Commander control center rather than a colony-and-fleet match with a catalog beside it.
 
@@ -796,4 +814,4 @@ Y10K is a remembrance of Web Space Alliance, rebuilt as a Supreme Commander cont
 
 You begin with one world and one colony ship. In the full design you also begin blind. You learn the galaxy by sending eyes, raising posts, training language, and earning the map. You hold worlds that cannot all do the same work. You keep a grid from browning out. You read a rival first as a header, then as a sentence, then as an intent. You sign what you order. You spend credits to live, and STAT to wear the command skin you earned.
 
-The live match already lets you open that galaxy, hide the dock, build, lay keels, train, save, and fly. The rest of this document is the empire those orders are growing toward.
+The live match already lets you open that galaxy blind, chart it by sending a wing, read a world by its ring, hide the dock, and fly. Orders and yards are on the desks; making them spend a tick is the next work. Tourism, archaeology, the working transport circuit, and industry-as-power are written down and not yet paid out. The rest of this document is the empire those orders are growing toward.
