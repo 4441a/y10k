@@ -706,6 +706,7 @@ Written into [`whitepaper.md`](whitepaper.md) after v1.00. The map can show a sh
 - **Traffic is an arrival.** A cargo, a person, a visitor, or a find that lands this tick is traffic. That is what feeds power. A hull that only sits on the route is not. Workers and transports take the next job on their own.
 - **Siege, as in Civilization V.** Bombardment brings an adversary world's wall down. It does not take the world. A hull has to land once the wall is low. The world shoots back. After the fall, income is cut until resistance ends. A ranged wing never captures by itself.
 - **The books.** The catalog lists the worlds you hold and the works on them, with the income each one pays this tick. The net on that page is the net on the bar. Reference plates stay underneath. Spend per tick is still none.
+- **Ship stats.** A hull sheet shows the base, then three modifiers. Green is the world it is posted on. Ochre is the other hulls and, later, the items with it. Artefact is a find from a dig. The find column is empty until archaeology pays out. A wing underway loses the planet line and keeps the fitting.
 
 ### 14.3 The tactical HUD dock branch
 
