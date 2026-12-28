@@ -20,7 +20,7 @@ import {
   pickBody,
   placeOf,
   scoutDark,
-  shipPlate,
+  shipLabel,
   sight,
   step,
   stepField,
@@ -608,7 +608,7 @@ export function View() {
     }
     const spot = { x: Math.min(px, rect.width - 228), y: Math.min(py, rect.height - 40) };
     if (bestF) {
-      setMenu({ ...spot, kind: "wing", id: bestF.id, name: shipPlate(bestF).title });
+      setMenu({ ...spot, kind: "wing", id: bestF.id, name: shipLabel(bestF) });
       return;
     }
     const hit = pickBody(x, y, 48 / Math.max(k, 0.001), sight(wld));
@@ -638,7 +638,11 @@ export function View() {
     const raw = localStorage.getItem("y10k-match");
     if (!raw) return;
     try {
-      apply(JSON.parse(raw) as World);
+      const saved = JSON.parse(raw) as World;
+      apply({
+        ...saved,
+        planets: (saved.planets ?? []).map((p) => ({ ...p, name: p.body === "planet" ? p.name.toUpperCase() : p.name })),
+      });
     } catch {
       /* a bad save stays on the shelf */
     }
@@ -723,7 +727,7 @@ export function View() {
       {menu ? (
         <div className="hud-menu" style={{ left: menu.x, top: menu.y }}>
           <div className="hud-menu-head">
-            <b>{menu.name.toUpperCase()}</b>
+            <b>{menu.kind === "world" ? menu.name.toUpperCase() : menu.name}</b>
             <span>{menu.kind === "world" ? worldTag(world, menu.i, menu.j) : "THIS WING ONLY"}</span>
           </div>
           {menu.kind === "world" ? (
@@ -738,7 +742,7 @@ export function View() {
                   <button type="button" onClick={() => setMenu({ ...menu, cls: undefined })}>KINDS</button>
                   {orderedWings(mine, marks).filter((wing) => wingKind(wing) === menu.cls).slice(0, 8).map((wing) => (
                     <div key={wing.id} className="hud-menu-ship">
-                      <b>{shipPlate(wing).title.toUpperCase()}</b>
+                      <b>{shipLabel(wing)}</b>
                       <span>{wingDuty(wing)}</span>
                       <div>
                         {actsFor(wing).map((act) => (

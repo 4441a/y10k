@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { LINES, bodyAt, books, chartedWorlds, kindCounts, shipFile, shipPlate, shipSheet, sight, wingKind, type Fleet, type Planet, type StatMod, type World } from "@/wsa/galaxy";
+import { LINES, bodyAt, books, chartedWorlds, kindCounts, shipFile, shipLabel, shipPlate, shipSheet, sight, wingKind, type Fleet, type Planet, type StatMod, type World } from "@/wsa/galaxy";
 
 type Mark = { kind: "world"; i: number; j: number } | { kind: "wing"; id: number };
 import { catalog, type Leaf } from "@/wsa/paper";
@@ -144,13 +144,13 @@ export function Hud({
     for (const f of mine) {
       const d = Math.hypot(f.x - here.x, f.y - here.y);
       if (f.holdI !== sunId && d > 8000) continue;
-      near.push({ key: `w${f.id}`, title: shipPlate(f).title.toUpperCase(), meta: `WING · ${d >= 1000 ? `${(d / 1000).toFixed(1)}K` : Math.round(d)}`, mark: { kind: "wing", id: f.id } });
+      near.push({ key: `w${f.id}`, title: shipLabel(f), meta: `WING · ${d >= 1000 ? `${(d / 1000).toFixed(1)}K` : Math.round(d)}`, mark: { kind: "wing", id: f.id } });
     }
   }
   const selected = marks.map((mark) => {
     if (mark.kind === "wing") {
       const wing = world.fleets.find((f) => f.id === mark.id);
-      return { key: `w${mark.id}`, title: wing ? shipPlate(wing).title.toUpperCase() : "WING", meta: "WING", mark };
+      return { key: `w${mark.id}`, title: wing ? shipLabel(wing) : "WING", meta: "WING", mark };
     }
     const at = bodyAt(mark.i, mark.j);
     return { key: `p${mark.i}:${mark.j}`, title: (at?.name ?? "WORLD").toUpperCase(), meta: "WORLD", mark };
@@ -194,7 +194,7 @@ export function Hud({
             <span>GAS +{Math.floor(world.rate.gases)}</span>
           </div>
           <div className="hud-stat hud-wing">
-            <b className="truncate text-[var(--hud-live)]">{ship ? shipPlate(ship).title.toUpperCase() : "NO WING"}</b>
+            <b className="truncate text-[var(--hud-live)]">{ship ? shipLabel(ship) : "NO WING"}</b>
             <span>{ship ? `${shipFile(ship).role.toUpperCase()} · YOURS` : "SELECT"}</span>
           </div>
         </div>
@@ -240,7 +240,7 @@ export function Hud({
                 <Nest
                   key={f.id}
                   id={`fleet-${f.id}`}
-                  title={plate.title.toUpperCase()}
+                  title={shipLabel(f)}
                   meta={plate.role.toUpperCase()}
                   open={!!nest[`fleet-${f.id}`]}
                   selected={fleetId === f.id}
@@ -464,7 +464,7 @@ export function Hud({
         <Hit className="hud-tab hud-look" onClick={() => setSideOpen(true)}>LOOK</Hit>
       )}
       <footer className="hud-status">
-        <span>{look?.kind === "world" ? (bodyAt(look.i, look.j)?.name ?? "WORLD").toUpperCase() : look?.kind === "wing" ? (world.fleets.find((f) => f.id === look.id) ? shipPlate(world.fleets.find((f) => f.id === look.id)!).title.toUpperCase() : "WING") : "NOTHING"}</span>
+        <span>{look?.kind === "world" ? (bodyAt(look.i, look.j)?.name ?? "WORLD").toUpperCase() : look?.kind === "wing" ? (world.fleets.find((f) => f.id === look.id) ? shipLabel(world.fleets.find((f) => f.id === look.id)!) : "WING") : "NOTHING"}</span>
         <span>{ship ? `${shipPlate(ship).code} · ${ship.eta > 0 ? ship.stance.toUpperCase() : "HOLDING"}` : "NO WING"}</span>
         {mode ? <span>{mode.toUpperCase()} ARMED</span> : null}
         {note ? <span className={bad ? "is-bad" : ""}>{note.toUpperCase()}</span> : null}
