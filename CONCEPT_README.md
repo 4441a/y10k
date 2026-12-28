@@ -245,6 +245,55 @@ Fleets you cannot see do not draw on your map. Worlds you have not surveyed do n
 
 v1.00 opens blind. You see your own star and the worlds of any star a wing of yours has reached. Everything else stays dark, including rival wings that are not in a charted star. A scout sent into the dark charts the next nearest star when it arrives. Listening posts and the Deep Space Cartography gate are still the intended design. They are not what opens the map today. Arriving does.
 
+### 5.5 How this sits with Prepopulation
+
+Blind start and fog of war govern play after a commander is seated. **Prepopulation (Bot Takeover)** is the late-join path at the galaxy portal: a one-time look at the present tick, with fog covering only empires already held by human players, and every still-available bot empire left visible so the newcomer can inspect and take one over. After that choice, the taken empire becomes human-controlled, future newcomers see it under fog, and the commander plays forward under the same shroud, charting, and command rules as everyone else. The full portal flow is in [section 5A](#5a-prepopulation-bot-takeover).
+
+---
+
+## 5A. Prepopulation (Bot Takeover)
+
+Prepopulation is how a running galaxy stays fair when commanders arrive on different ticks. It is a seating rule at the portal. After the seat is taken, the match uses the ordinary fog of section 5.
+
+### 5A.1 Why it exists — late-join balance
+
+Every empire slot in a galaxy begins at tick 1 with one home planet and one colony ship. Players join a running galaxy or server at different times. A latecomer who started fresh on a late tick, with only that homeworld and colony ship, would be hopelessly behind early players who have already expanded, built, and evolved.
+
+The galaxy therefore keeps every slot alive from the first tick. A commander who arrives later inherits a living empire that has already been played forward, rather than a lonely start on an old clock.
+
+### 5A.2 How Prepopulation works
+
+Unclaimed player slots are prepopulated and actively played by bots from tick 1. Those bot empires expand, build, and evolve alongside human commanders, so the galaxy stays balanced and alive while seats wait for a person.
+
+A bot empire is a real seat: worlds, fleets, works, and a standing that has grown with the tick. The seat has been played forward from tick 1, so a latecomer inherits a living empire on the present clock.
+
+### 5A.3 Galaxy portal and start-game flow
+
+When a new player enters at the **galaxy portal / start game**, they can choose the **Prepopulation** option.
+
+Choosing Prepopulation grants a **one-time view of the whole galaxy at the present tick**. That view shows the live state of players and bots as the galaxy stands now.
+
+Fog of war during this selection is asymmetric:
+
+| What the newcomer sees | Why |
+| :--- | :--- |
+| **Empires already taken over by human players** | Covered by fog of war, protecting active human positions and intel |
+| **Available bot empires** | Visible beyond the fog of war, so the newcomer can judge a seat before taking it |
+
+The incoming player can select and inspect each available bot empire: its standing, its worlds, and its situation. After that inspection, the player chooses one bot empire to **take over**.
+
+This portal view is the one-time exception named in section 5.5. It does not remain open after the seat is taken.
+
+### 5A.4 After takeover
+
+Once the player takes over the chosen bot empire, that empire becomes human-controlled. From that moment it is shielded under fog of war from future newcomers, the same way every other human-held empire is shielded.
+
+The player then plays forward under standard fog-of-war and command rules: local sight, charting by arrival or sensors, and the desks of the control center. The bot that held the seat steps aside. The commander inherits the empire as it stood at takeover and continues from the present tick.
+
+### 5A.5 Live match today
+
+The live match in this repository still opens as a local campaign: one homeworld, one colony wing, and rival pressure. The galaxy portal, bot-played seats, the one-time selection view, and human takeover of a bot empire remain the intended late-join design, staged for a later seating pass.
+
 ---
 
 ## 6. Three-pillar skill system
@@ -694,6 +743,7 @@ These appear as reference rows or whitepaper notes. They do not yet change the l
 - Markets, alliances, diplomacy, spying desks, mail, reports, notes
 - Wallet unlock, signed action chain, CRDT, STAT, SKNS
 - Other human commanders
+- Prepopulation: bot-played seats from tick 1, the galaxy-portal takeover view, and human seating into a living bot empire
 
 ### 14.2a Remembered in the whitepaper, not yet the match
 
@@ -781,7 +831,7 @@ This is the stage where Y10K becomes the Supreme Commander control center rather
 
 Wallet unlock, signed orders, CRDT, STAT, SKNS, markets with other powers, and other human commanders wait until a single commander can finish a session, reload it, and understand the empire they are running.
 
-Persistence and other players arrive after the core loop is stable.
+Prepopulation belongs with that same seating work: bots hold unclaimed slots from tick 1, and a latecomer takes over a living bot empire at the portal, then plays under ordinary fog. Persistence and other players arrive after the core loop is stable.
 
 ---
 
@@ -800,7 +850,7 @@ Persistence and other players arrive after the core loop is stable.
 These laws keep the game coherent as it grows.
 
 1. **The player is a commander.** The camera, the desks, and the orders all serve planetary empire, not single-ship piloting.
-2. **The galaxy is earned.** Sight, names, mail, and maps arrive through sensors, scouts, intercepts, and cartography.
+2. **The galaxy is earned.** Sight, names, mail, and maps arrive through sensors, scouts, intercepts, and cartography. The one-time Prepopulation view at the portal is the seating exception; after takeover, fog returns.
 3. **Language is a skill.** Ciphertext, headers, literal text, and diplomatic meaning are different unlocks.
 4. **Worlds specialize.** Strata limits, fuel ratios, and ship-versus-fleet rules make geography a decision.
 5. **Power and entropy are readable.** Potency versus consumption is a bar. Life and entropy are a later science.
@@ -816,6 +866,6 @@ These laws keep the game coherent as it grows.
 
 Y10K is a remembrance of Web Space Alliance, rebuilt as a Supreme Commander control center. WSA gives the tick, the worlds, the fleets, and the dense rail. EVE gives the workspace, the books, the markets, and the skills. Tiberian Sun gives the shroud, the power bar, the strata sidebar, and the crisp map order.
 
-You begin with one world and one colony ship. In the full design you also begin blind. You learn the galaxy by sending eyes, raising posts, training language, and earning the map. You hold worlds that cannot all do the same work. You keep a grid from browning out. You read a rival first as a header, then as a sentence, then as an intent. You sign what you order. You spend credits to live, and STAT to wear the command skin you earned.
+You begin with one world and one colony ship. In the full design you also begin blind. A latecomer may first take over a bot empire that has been playing since tick 1, after one portal look at the present galaxy. Then you learn the galaxy by sending eyes, raising posts, training language, and earning the map. You hold worlds that cannot all do the same work. You keep a grid from browning out. You read a rival first as a header, then as a sentence, then as an intent. You sign what you order. You spend credits to live, and STAT to wear the command skin you earned.
 
 The live match already lets you open that galaxy blind, chart it by sending a wing, read a world by its ring, hide the dock, and fly. Orders and yards are on the desks; making them spend a tick is the next work. Tourism, archaeology, the working transport circuit, and industry-as-power are written down and not yet paid out. The rest of this document is the empire those orders are growing toward.
