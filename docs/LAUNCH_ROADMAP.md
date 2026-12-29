@@ -1,21 +1,54 @@
 # Y10K launch roadmap
 
-This is the launch inventory for `main` at `8b31628` (29 Dec 2026). It is grounded in the code, a local play of the match, and the gate commands. It does not change gameplay.
+This is the launch plan for `main` at `8b31628`, updated 29 Dec 2026 after Ionut answered the first launch questions. The inventory below is still grounded in the code, a local play of the match, and the gate commands. This document does not change gameplay.
 
 Design sources on `main`:
 
-- [`whitepaper.md`](../whitepaper.md) — Aether Relay (`wsa-game-core`) notes, plus §9 “Remembered for Y10K”.
+- [`whitepaper.md`](../whitepaper.md) — Aether Relay (`wsa-game-core`) notes in §§1–8, plus §9 “Remembered for Y10K”.
 - [`AGENTS.md`](../AGENTS.md) — App Builder workspace contract, not a Y10K contributor guide. Commit messages on `main` are short imperative sentences.
 
-Two open pull requests sit beside `main` and are not merged: [#1 Concept README](https://github.com/4441a/y10k/pull/1) and [#2 planet/ship names](https://github.com/4441a/y10k/pull/2). This roadmap does not treat those branches as live.
+Two open pull requests sit beside `main` and are not merged: [#1 Concept README](https://github.com/4441a/y10k/pull/1) and [#2 planet/ship names](https://github.com/4441a/y10k/pull/2). Whether they land first is still open.
+
+---
+
+## Launch decisions
+
+Ionut decided:
+
+1. **Live** means a persistent galaxy with other commanders. The match is shared and server-backed. A single-player browser match is not the release.
+2. **Launch design** is the full whitepaper §§1–8, with §9 as remembered additions.
+3. **Launch map** is the drifting star field, not the 10×8 quadrant grid. Where §§1–8 assume the grid, adapt the rule to the star field and flag the adaptation.
+
+Still open, and listed again at the end: tick lengths, tick real time, siege rules, wallet / signed chain, and PR #1 / #2.
+
+---
+
+## Star-field adaptations
+
+These §§1–8 rules assume the quadrant grid. They stay in launch, rewritten onto the live star field. The rewrite is flagged here so it is not mistaken for the whitepaper text.
+
+| Whitepaper §§1–8 | Star-field launch |
+| :--- | :--- |
+| Galaxy is a 10×8 grid of 80 quadrants (`A1`–`J8`, `900×720`) | Keep the drifting star field: stars, orbiting worlds, black holes. A “sector” is a star and its worlds, not a grid cell. |
+| Blind start on homeworld **Meridian** | Live home is a habitat world at **Sol**. Keep Sol unless Ionut names a different home. Flagged, not decided as a rename. |
+| Fog paints sectors `shroud` → `contact` → `explored` → `visible` | Apply the four states to stars and their worlds. Arrival, sensors, and later cartography open a star, not a grid cell. |
+| Deep Space Cartography unlocks the full Galaxy Map and Minimap | The same gate opens the full star field and the minimap overview. |
+| Sensor coverage and fleet visibility by sector | Coverage follows star position, world orbit, and fleet post on the moving field. |
+| Trade hubs open a regional order book | A region is a neighborhood of nearby stars, not a quadrant. The neighborhood radius is still open. |
+| Listening posts capture subspace traffic by sector | Intercepts name a star / world on the field. |
+| Campaign creation and AI placement by quadrant | Seat commanders and AI empires on stars in the live field. |
+
+The live ten visual kinds (scoria, littoral, pelagic, …) are not the whitepaper five strategic kinds. Binding those two lists is launch work and is flagged in the milestones below. Do not drop either list.
 
 ---
 
 ## Gate status
 
+Recorded on `main` at `8b31628`, before milestones 1–3:
+
 | Command | Result |
 | :--- | :--- |
-| `npm install` | Pass. 3 audit findings (1 critical) in `better-auth` adapters. The match does not use auth. |
+| `npm install` | Pass. 3 audit findings (1 critical) in `better-auth` adapters. Accounts are now in launch, so the critical advisory matters. |
 | `npm run typecheck` | Pass |
 | `npm run build` | Pass. Nitro Vercel output. `db:migrate` skips with no `DATABASE_URL`. |
 | `npm run lint` | Fail. 1 error in template `src/lib/app-data/client.server.ts` (`no-empty`). 18 warnings, most unused leftovers in `src/wsa/`. |
@@ -57,17 +90,19 @@ Also present in code, not fully played in this pass:
 
 [`src/wsa/blueprints.tsx`](../src/wsa/blueprints.tsx) `Wiki` / `About` are not mounted. `trade`, `setWar`, `setAlly`, `spy`, `raze`, `scrap`, and `forget` exist in `galaxy.ts` and are not on the dock.
 
+Auth, Postgres helpers, and P2P multiplayer ship with the workspace and are unused by the match. There is no `/api/rtc` route. There is no game schema under `migrations/`.
+
 ---
 
 ## (b) Whitepaper items missing or only stubbed
 
-Whitepaper §§1–8 describe Aether Relay files under `src/core` and `src/ui`. Those folders are not in this repository.
+Whitepaper §§1–8 describe Aether Relay files under `src/core` and `src/ui`. Those folders are not in this repository. Launch now requires those systems, ported onto the star field.
 
 | Whitepaper item | Live match |
 | :--- | :--- |
-| `secp256k1` vault, signed action chain | Unused random `wallet` string. Feed is the match log. |
+| `secp256k1` vault, signed action chain | Unused random `wallet` string. Feed is the match log. Wallet / signed chain remain an open question. |
 | Blind start on Meridian; Pause / Step / 1x / 2x / 5x | Blind start on Sol. Pause / 1x / 2x. No Step, no 5x. |
-| 10×8 quadrant map, 80 sectors | Drifting star field, 446 stars, 10 worlds each. |
+| 10×8 quadrant map, 80 sectors | Drifting star field, 446 stars, 10 worlds each. Launch keeps the star field. |
 | Four fog states; Deep Space Cartography gate | Binary charted / uncharted. Arrival charts a star. |
 | Five planet kinds, strata, power vs consumption, entropy | Ten visual kinds and four hues. `energy` is a starting number. Life is a display / bombard counter. |
 | Stocks: credits, metals, minerals, energy, research; fuels spice / oil / gas | Credits, minerals, crystals, gas. Research is a point count. |
@@ -79,9 +114,10 @@ Whitepaper §§1–8 describe Aether Relay files under `src/core` and `src/ui`. 
 | Double-entry ledger, trade hubs, AI market books | Stocks, rates, and a books list. No upkeep. |
 | AI empires that build, marshal, and trade | `press` grows fighters and sends a wing. |
 | 22-window shell, three commander modes, themes, SKNS, STAT Lens | Tactical dock and LOOK panel. |
-| Save / load / export | Local Save / Load. No export. Galaxy clock is not in the save. |
+| Save / load / export | Local Save / Load. No server match. Galaxy clock is not in the save. |
+| Other commanders, shared galaxy | Not present. Launch requires this. |
 
-Whitepaper §9, remembered for Y10K and not yet the match:
+Whitepaper §9, remembered for Y10K and part of launch:
 
 - Economy with visible income **and** upkeep; trade between held worlds.
 - Tourism on living worlds with room and a route.
@@ -89,7 +125,7 @@ Whitepaper §9, remembered for Y10K and not yet the match:
 - Transport hulls on a constant circuit.
 - Industry itself as power.
 - Traffic as an arrival that feeds power.
-- Siege as bombard-then-take, with resistance after the fall.
+- Siege as bombard-then-take, with resistance after the fall. Whether this replaces the live capture rule is still open.
 - Books whose net matches the bar, including spend.
 - Hull find column filled by a real dig.
 
@@ -97,9 +133,9 @@ Whitepaper §9, remembered for Y10K and not yet the match:
 
 ## (c) Where the parts do not fit together
 
-1. **Two maps and two empires.** The whitepaper map is a quadrant grid. The live map is a drifting star field. Catalog and whitepaper describe Aether Relay works, hulls, and skills. The dock plays four works, five hulls, and 15 lines.
+1. **Two maps and two empires.** Launch keeps the drifting star field and now also requires the Aether Relay works, hulls, skills, and stocks. The dock still plays four works, five hulls, and 15 lines.
 
-2. **v1.00 said orders and construction were not live.** Later commits wired both. They still do not spend ticks. Whitepaper build times are 1–4 ticks.
+2. **v1.00 said orders and construction were not live.** Later commits wired both. They still do not spend ticks. Whitepaper build times are 1–4 ticks. Tick length is still open.
 
 3. **Starting rates are placeholders.** `makeWorld` seeds `+40 / +20 / +4 / +4`. After the first tick, `rates()` pays `+45 / +8 / +8 / +3` on the opening world. The bar and the books disagree until that tick.
 
@@ -115,7 +151,7 @@ Whitepaper §9, remembered for Y10K and not yet the match:
 
 9. **Shuttle art is not traffic.** The circuit appears only with two or more held worlds. It pays nothing. There is no transport hull.
 
-10. **Save is partial.** Load restores `World`. Star positions, the galaxy clock, camera, selection, and speed stay where the current session left them. Reload does not auto-load.
+10. **Save is local and partial.** Load restores `World`. Star positions, the galaxy clock, camera, selection, and speed stay where the current session left them. Reload does not auto-load. A persistent galaxy cannot live in `localStorage`.
 
 11. **`ticksLeft` starts at 2023 and counts down.** Nothing reads it for a win, loss, or clock.
 
@@ -125,23 +161,25 @@ Whitepaper §9, remembered for Y10K and not yet the match:
 
 14. **`AGENTS.md` and `README.md` do not describe this game.** README is the line `wsagame`. The favicon label is “Fibonacci Yard”.
 
+15. **The client owns the match.** Tick, fleets, and rival pressure run in the browser. Other commanders cannot share that state.
+
 ---
 
 ## (d) Blockers to going live
 
-**Launch definition is unset.** A public single-player match, a persistent hourly galaxy, and the full Aether Relay client are different products. See open questions.
+**The release is a persistent shared galaxy.** Local Save / Load is not enough. Match state, the star-field clock, and each commander’s seat have to live on the server.
 
-**The current match is not yet one loop.** Instant builds, placeholder rates, capture-on-arrival, and a save that drops the galaxy clock are enough to confuse a public player.
+**Accounts are now in launch.** The match does not sign anyone in. Template Better Auth is present and unused. The critical `better-auth` advisory matters as soon as accounts turn on. Wallet / signed chain stay open and are not a substitute decision for accounts.
 
-**Saves are local only.** There is no account, no server match, and no migration for game state. That is enough for a local single-player release. It is not enough for shared or persistent play.
+**There is no game schema.** `migrations/` holds only unused auth SQL under `migrations/auth/`. A shared galaxy needs ordered migrations and queries scoped to the verified commander.
+
+**The current match is not yet the Aether Relay loop.** Instant builds, placeholder rates, capture-on-arrival, four works, five hulls, and 15 skills are not §§1–8.
 
 **Quality gates are red.** Lint fails. `npm test` fails because `.grok/` is absent. There is no CI. Match rules have no tests.
 
-**Deploy path is thin.** `vercel.json` only sets `installCommand`. `startup.sh` `cd`s to `/workspace`, which is the App Builder preview contract, not a Vercel release. There is no public URL on the GitHub repo.
+**Deploy path is thin.** `vercel.json` only sets `installCommand`. `startup.sh` `cd`s to `/workspace`, which is the App Builder preview contract, not a Vercel release. There is no public URL on the GitHub repo. A server-backed galaxy also needs `DATABASE_URL` on that host.
 
-**Auth and database are unused by the match.** Template auth, PGLite, and Better Auth ship with the workspace. Turning them on is a separate product decision. The critical `better-auth` advisory matters only if auth is enabled.
-
-**Performance is unmeasured under load.** `stepField` walks hundreds of stars every animation frame. The opening view was smooth in this pass. A full charted galaxy was not profiled.
+**Performance is unmeasured under load.** `stepField` walks hundreds of stars every animation frame. The opening view was smooth in this pass. A full charted galaxy, and a server tick over that field, were not profiled.
 
 **Mobile order row is clipped by LOOK.** The match is otherwise usable at 390×844: no horizontal overflow, dock opens, no console errors.
 
@@ -151,11 +189,11 @@ Whitepaper §9, remembered for Y10K and not yet the match:
 
 ## (e) Milestones to launch
 
-Each item is one pull request. Later Aether Relay systems stay off this list until Ionut says they belong in the launch.
+Each item is one pull request. Milestones 1–3 can land on the current client. From milestone 4 the match becomes a shared server galaxy, then the Aether Relay systems port onto the star field.
 
 ### 1. Make the repo gates honest
 
-Restore the missing `.grok/app-env.json` the tests expect, or narrow those tests to this repo. Fix the lint error. Add a short Y10K note so `AGENTS.md` is not only the App Builder contract.
+Restore the missing `.grok/app-env.json` the tests expect, or narrow those tests to this repo. Fix the lint error. Add a short Y10K note so the contributor rules are not only the App Builder contract.
 
 **Done when:** `npm run lint`, `npm test`, `npm run typecheck`, and `npm run build` pass on a clean checkout.
 
@@ -171,60 +209,142 @@ Seed opening rates from `rates()`. Refresh the bar as soon as a work changes inc
 
 **Done when:** a new match and a newly raised mine show the same income on the bar and on BOOKS, before and after a tick.
 
-### 4. Make Save / Load a real return
+### 4. Turn accounts on and clear the auth advisory
 
-Validate a save before applying it. Persist or rebuild galaxy clock and star positions so a loaded match is the same sky. Decide with Ionut whether reload should restore the last save; do not invent that behavior here.
+Enable sign-in for a persistent commander. Upgrade or otherwise clear the critical `better-auth` advisory before accounts ship. Add the auth routes the workspace contract requires. Do not invent a second identity system.
 
-**Done when:** Save, reload or Load, and the restored match keep stocks, works, fleets, charted stars, and fleet posts together. A bad save leaves the current match alone.
+**Done when:** a commander can sign in on the deployed host; unauthenticated match writes fail closed; `npm audit` no longer reports the critical Better Auth advisory; lint, test, typecheck, and build pass.
 
-### 5. Make construction, keels, and study spend ticks
+### 5. Add the galaxy schema
 
-Queue mines, labs, yards, ground, hulls, and research. Use the whitepaper build-tick numbers only after Ionut confirms those numbers for the live four works and five hulls.
+Add ordered `migrations/0002_*.sql` (and later files) for commanders, galaxies, seats, and match state. Keep auth tables out of those files.
 
-**Done when:** a raise, a keel, and a study occupy ticks, finish on the clock, and show in the log. Instant completion is gone.
+**Done when:** `npm run db:migrate` applies the new files on Postgres; preview PGLite applies the same files; a fresh database has the tables the next milestone writes.
 
-### 6. Make fleet orders resolve as one rule
+### 6. Put match state on the server
 
-Give colonize, move, and the hull acts a single arrival path. Stop capture-on-arrival from skipping the remembered siege, once Ionut confirms that §9 siege is the launch rule.
+Move the authoritative `World`, star-field clock, and tick off the browser. The client sends orders and reads state. Scope every query to the verified commander.
 
-**Done when:** a colony order founds an empty world; a hostile world is not taken by a ranged wing alone; the log names what happened.
+**Done when:** two browsers signed in as the same commander see the same tick, stocks, and fleets after a refresh; a client-only edit cannot change another commander’s state.
 
-### 7. Open archaeology and the find column
+### 7. Seat more than one commander in one galaxy
 
-A used or ruined world can be dug. A find fills the artefact column on the hull sheet. Mining stays a different work.
+Create or join a persistent galaxy. Sync visible state to each seated commander. Fog still hides what that commander has not earned.
 
-**Done when:** a dig can return a find, the find column leaves zero, and a wing underway still keeps base and fittings.
+**Done when:** two signed-in commanders can occupy one galaxy, each sees their own fog, and a move by one is visible to the other only when the rules say it should be.
 
-### 8. Pay industry, traffic, and the transport circuit
+### 8. Persist the star field across sessions
 
-Held-world works and arrivals feed the grid as §9 describes. Transport hulls, if Ionut wants them in the launch set, run the circuit without dragging war wings. Tourism waits on the same decision.
+Save and restore star positions, the galaxy clock, fleets, and charted stars on the server. Local Save / Load may remain as a debug tool; it is not the launch save.
 
-**Done when:** a working world or a landed cargo changes power or yield; a sitting hull does not; the books show the new lines.
+**Done when:** a commander can leave, return on another device, and find the same sky, tick, and holdings.
 
-### 9. Close the public release
+### 9. Port the Aether Relay stocks and fuels
 
-Write a run sheet. Replace the leftover favicon name. Add a share card if the public host needs one. Put the production build on the chosen host. Play the opening loop on that host: hold, build, keel, move, found or take, save, load.
+Replace the live four stocks with credits, metals, minerals, energy, research, spice, oil, and gas. Keep the books and the bar on the same net.
 
-**Done when:** a stranger can open the public URL, finish that loop, and reload the match they saved.
+**Done when:** the bar, the books, and a tick all use the whitepaper stocks; spice, oil, and gas are real purses.
 
-### After launch, unless Ionut pulls them forward
+### 10. Bind live world kinds to the five strategic kinds
 
-Aether Relay strata, fuels, three skill pillars, signals, diplomacy, markets, wallet, signed chain, SKNS, STAT Lens, other human commanders, and Prepopulation. Those need the launch questions below first.
+Keep the ten visual kinds on the star field. Give each world a strategic kind, allowed strata, medium, and fuel lean from whitepaper §3. Flag any visual kind whose strategic bind is not obvious.
+
+**Done when:** every live world shows a strategic kind, and construction later can read its strata.
+
+### 11. Port strata, power, and entropy onto those worlds
+
+Add Deep / Surface / InSubstance, potency vs consumption, life, and entropy as whitepaper §§1 and 3 describe, using star-field worlds rather than grid sectors.
+
+**Done when:** a world can brown out; strata gate at least one raise; entropy is readable only after the matching skill exists.
+
+### 12. Port the 23 buildings
+
+Replace the four instant works with the whitepaper structures, costs, strata, and functions. Tick lengths wait on Ionut; until then, record the whitepaper build-tick numbers and do not invent new ones.
+
+**Done when:** each of the 23 buildings can be raised on a legal world and appears in the books.
+
+### 13. Port the 11 hulls, fuel, and yards
+
+Add the missing hulls, fuel caps, and the shipyard vs Fleet Command Yard split. Adapt “desert world” to the strategic kinds bound in milestone 10.
+
+**Done when:** a legal yard can lay each of the 11 hulls; an illegal world cannot; fleets spend the whitepaper fuel.
+
+### 14. Port the 31 skills and research queues
+
+Replace the 15 live lines with the three pillars. Keep Linguistics and Diplomacy sequential as the whitepaper writes them.
+
+**Done when:** each skill can be trained, prerequisites hold, and a finished level changes the matching rule.
+
+### 15. Port fog, cartography, and sensors onto stars
+
+Apply the four visibility states to stars and worlds. Gate the full map and minimap on Deep Space Cartography.
+
+**Done when:** a new commander starts blind on their home star; a scout or sensor can raise a star to contact / explored / visible; the full field stays shut until cartography.
+
+### 16. Port movement, stances, and colonize orders
+
+Make `move`, `scout`, and `colonize` real orders with Passive / Normal / Aggressive stances. Fuel limits travel. Adapt sector hops to star-to-star flight.
+
+**Done when:** a colony order founds an empty world; a move spends fuel; stance is visible on the wing.
+
+### 17. Port combat resolution
+
+Add attack / defense resolution from hull stats and combat skills. Do not replace the live capture rule with §9 siege until Ionut answers that question.
+
+**Done when:** two wings in the same place resolve a fight from ATK / DEF; the log names the result.
+
+### 18. Port the double-entry ledger and planetary P&L
+
+Write income, upkeep, production, and research as ledger rows. The books net stays the bar net.
+
+**Done when:** a tick writes ledger rows; a world P&L matches the books; upkeep can reduce a stock.
+
+### 19. Port trade hubs and regional books
+
+Open a market on a world with a Trade Hub. Define a region as a star neighborhood and flag the radius for Ionut if the whitepaper’s “regional” has no star-field measure.
+
+**Done when:** a hub opens a book; a buy or sell changes stocks; AI empires can post later.
+
+### 20. Port AI empires
+
+Each AI empire builds, marshals, flies, and refreshes market orders on the tick. Seat them on stars, not quadrants.
+
+**Done when:** an AI empire raises a work, lays a hull, and moves a fleet without a human order.
+
+### 21. Port signals, linguistics, and diplomacy
+
+Listening posts intercept traffic. Linguistics opens headers, then bodies. Diplomacy opens contact, treaties, pacts, and alliances.
+
+**Done when:** an unread intercept is ciphertext; training the chain reveals the next layer; a pact can be offered only after the matching skill.
+
+### 22. Port the command shell that §§1–8 name
+
+Add the missing desks the whitepaper lists: Overview, Galaxy, Market, Alliance, Diplomacy, Comms, Accounting, and the rest of the 22-button menu, on the existing tactical surface. Keep REF plates labeled until a desk is live.
+
+**Done when:** each whitepaper desk opens and shows live state or a labeled empty state, on desktop and 390×844.
+
+### 23. Add the §9 remembered systems
+
+Economy between held worlds, tourism, archaeology and the find column, transport circuits, industry-as-power, traffic as arrival, and books that include spend. Siege stays here only after Ionut confirms the §9 rule.
+
+**Done when:** each remembered system that is not waiting on an open question pays out on a tick and appears in the books.
+
+### 24. Close the public release
+
+Write a run sheet. Replace the leftover favicon name. Add a share card if the public host needs one. Put the production build on the chosen host with `DATABASE_URL`. Play the shared loop: sign in, seat, hold, build, keel, move, found or take, leave, return.
+
+**Done when:** two commanders can open the public URL, share one galaxy, and resume it after a refresh.
+
+Wallet unlock, signed orders, CRDT, STAT, and SKNS wait on the wallet question below. Do not start that work until Ionut answers.
 
 ---
 
 ## Open questions for Ionut
 
-1. What does “live” mean for this release: a public single-player match in the browser, or a persistent galaxy with other commanders?
-2. Which document is the launch design: whitepaper §§1–8, whitepaper §9, the unmerged Concept README, or the live match plus §9?
-3. Is the launch map the drifting star field, or the whitepaper 10×8 quadrant grid?
-4. Are the launch works and hulls the live four and five, or the whitepaper 23 and 11?
-5. Should construction, keels, and research spend ticks before launch, and with which tick lengths?
-6. Is §9 siege (bombard, then land, then resistance) required for launch?
-7. Are archaeology, the find column, industry-as-power, traffic, transport, and tourism required for launch, or the first post-launch slice?
-8. What is one tick in real time for the public match? The live client currently pays a tick after about 60 seconds at 1x.
-9. Is local Save / Load enough for launch, or must a match survive across devices?
-10. Should reload restore the last save?
-11. Is the default campaign easy `Wisp`, or the harder color rivals?
-12. Do wallet, signed orders, auth, or a server database belong in this release?
-13. Should PR #1 and PR #2 land before feature work continues?
+1. What are the tick lengths for builds, keels, and research? Whitepaper tables list 1–4 build ticks. Confirm those numbers, or name others.
+2. What is one tick in real time for the persistent galaxy? The live client currently pays a tick after about 60 seconds at 1x.
+3. Is §9 siege (bombard, then land, then resistance) the launch capture rule, or does the live power-vs-defense capture stay?
+4. Do the `secp256k1` wallet and signed action chain belong in this release, beside commander accounts?
+5. Should PR #1 and PR #2 land before feature work continues?
+6. Whitepaper homeworld is Meridian; the live home is Sol. Keep Sol?
+7. What star-field radius is a trade “region”?
