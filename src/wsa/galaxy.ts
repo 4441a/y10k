@@ -1373,28 +1373,32 @@ export function makeWorld(galaxy: string, easy = true): World {
     fleets.push(wingOf(name, row.sx, row.sy, fid, easy ? 0 : 1, easy ? 0 : 4, sun.id, pj));
     fid += 1;
   });
-  return {
+  return withIncome({
     galaxy, tick: 0, ticksLeft: 2023, you: "You",
     wallet: `y10k1${Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0")}`,
     credits: 4000, minerals: 2500, crystals: 800, gases: 800,
-    rate: { credits: 40, minerals: 20, crystals: 4, gases: 4 },
+    rate: { credits: 0, minerals: 0, crystals: 0, gases: 0 },
     planets, fleets, research: 1,
     tech: Object.fromEntries(LINES.map((line) => [line, line === "Mining" ? 1 : 0])),
     log: ["One world. One colony ship. Take the map."],
     seen: [String(sol.id)],
     ally: "", war: [],
     rivals: rivalNames.map((name) => ({ name, points: easy ? 8 : 40, buildings: easy ? 1 : 4, ships: easy ? 0 : 5, research: 1 })),
-  };
+  });
 }
 
-function rates(planets: Planet[]) {
-  const mine = planets.filter((p) => p.owner === "You" && p.body === "planet");
+export function rates(planets: Planet[], owner = "You") {
+  const mine = planets.filter((p) => p.owner === owner && p.body === "planet");
   return {
     credits: mine.reduce((s, p) => s + p.pop / 20, 0),
     minerals: mine.reduce((s, p) => s + (p.hue === "mineral" ? 40 : 8) * p.mines, 0),
     crystals: mine.reduce((s, p) => s + (p.hue === "spice" ? 18 : 4) * p.labs, 0),
     gases: mine.reduce((s, p) => s + (p.hue === "fuel" ? 30 : 3) * Math.max(1, p.energy / 20), 0),
   };
+}
+
+export function withIncome(world: World): World {
+  return { ...world, rate: rates(world.planets, world.you) };
 }
 
 export type BookRow = { key: string; where: string; work: string; give: string; take: string };
@@ -1423,7 +1427,7 @@ export function books(world: World): BookRow[] {
 }
 
 export function step(world: World): World {
-  const rate = rates(world.planets);
+  const rate = rates(world.planets, world.you);
   let next: World = {
     ...world,
     tick: world.tick + 1,
@@ -1599,7 +1603,7 @@ export function glide(world: World, _day: number, dt: number): World {
     if (f.scout + f.fighter + f.bomber + f.frigate + f.colony > 0) fleets.push(f);
   }
   if (!changed && nextPlanets === planets && seen === (world.seen ?? [])) return world;
-  return { ...world, fleets, planets: nextPlanets, log, seen };
+  return withIncome({ ...world, fleets, planets: nextPlanets, log, seen });
 }
 
 function land(fleet: Fleet, planets: Planet[], world: World) {
@@ -1759,12 +1763,12 @@ export function raze(world: World, planetId: number, what: "mines" | "labs" | "y
   if (!planet || planet.owner !== world.you || planet[what] < 1) return world;
   const cost = { mines: 500, labs: 800, yards: 1500, ground: 400 }[what];
   const purse = what === "labs" ? "crystals" : "minerals";
-  return {
+  return withIncome({
     ...world,
     [purse]: world[purse] + Math.floor(cost / 2),
     planets: world.planets.map((p) => (p.id === planetId ? { ...p, [what]: p[what] - 1 } : p)),
     log: pushLog(world, `removed ${what}`),
-  };
+  });
 }
 
 export function scrap(world: World, hull: "scout" | "fighter" | "bomber" | "frigate" | "colony"): World {
@@ -1796,12 +1800,12 @@ export function build(world: World, planetId: number, what: "mines" | "labs" | "
   const cost = { mines: 500, labs: 800, yards: 1500, ground: 400 }[what];
   const purse = what === "labs" ? "crystals" : "minerals";
   if (world[purse] < cost) return world;
-  return {
+  return withIncome({
     ...world,
     [purse]: world[purse] - cost,
     planets: world.planets.map((p) => (p.id === planetId && p.owner === world.you ? { ...p, [what]: p[what] + 1 } : p)),
     log: pushLog(world, `built ${what}`),
-  };
+  });
 }
 
 export function layKeel(world: World, planetId: number, hull: "scout" | "fighter" | "bomber" | "frigate" | "colony"): World {

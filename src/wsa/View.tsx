@@ -7,6 +7,7 @@ import {
   bodyAt,
   bodyRadius,
   build,
+  withIncome,
   chartedWorlds,
   commandFleet,
   drawGalaxy,
@@ -638,7 +639,7 @@ export function View() {
     const raw = localStorage.getItem("y10k-match");
     if (!raw) return;
     try {
-      apply(JSON.parse(raw) as World);
+      apply(withIncome(JSON.parse(raw) as World));
     } catch {
       /* a bad save stays on the shelf */
     }
