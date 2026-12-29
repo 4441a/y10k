@@ -2,7 +2,8 @@ node_modules
 dist
 .vercel
 .tanstack
-.grok
+.grok/*
+!.grok/app-env.json
 artifacts
 attachments
 screenshots
