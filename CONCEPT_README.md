@@ -17,7 +17,7 @@ Read this first. Then open the match. Then, if you want the older Aether Relay p
 
 ## 1. Identity and lineage
 
-Y10K is a persistent, tick-based planetary empire. You sit in a Supreme Commander control center, look out over a living galaxy, and grow a civilization from one homeworld.
+Y10K is a persistent, tick-based planetary empire. You sit in a Supreme Commander control center, look out over a living galaxy, and grow a civilization from one homeworld. The intended cadence is asynchronous: **1 tick = 1 real hour**. You log in, give orders, log out, and return later once those hours have resolved. The full cadence is in [section 3.1](#31-game-cadence).
 
 The game remembers the classic 2005–2007 browser and client strategy game **Web Space Alliance**. Those years ran through named eras — **Phad**, **Alkes**, **Rigel**, and **Capella** — and they left a specific visual and command memory:
 
@@ -94,7 +94,19 @@ A full Y10K session should feel like this:
 
 You are a commander, not a pilot. The camera sits above a living galaxy. Stars ride slow currents and nudge one another. Worlds orbit. Black holes sit on the field as dark wells with bright disks. Your held worlds wear a box and a name. Your fleets draw a course when they are underway.
 
-Time is countable. The match advances in ticks. You may pause, step, or run faster. While a tick is open, production, research, travel, and rival pressure continue. Income is a rate, not a one-time gift: every tick pays what your worlds can actually produce, then charges what your empire costs to keep.
+Time is countable. The match advances in ticks. While a tick is open, production, research, travel, and rival pressure continue. Income is a rate, not a one-time gift: every tick pays what your worlds can actually produce, then charges what your empire costs to keep.
+
+### 3.1 Game cadence
+
+Y10K is tick-based and asynchronous: **1 tick = 1 real hour**.
+
+You log in, read what the last hours did, give orders and make changes, then log out. Fleets keep flying, works keep rising, decryption passes keep running, and rival empires keep acting while you are away. You come back a few hours later, once those moves have resolved, and decide again.
+
+A decryption pass takes two ticks, so a sealed letter is a two-hour wait, and a stubborn message can take many hours of refinement. See [section 7](#7-cryptography-linguistics-and-partial-understanding-comms).
+
+A late joiner may be dozens or hundreds of hourly ticks behind a galaxy that started without them. That gap is why Prepopulation keeps unclaimed seats playing from tick 1. See [section 5A](#5a-prepopulation-bot-takeover).
+
+The live match in this repository still offers Pause, 1x, and 2x so a local session can be watched in minutes. That local speed is a playtest convenience. The intended galaxy clock is one tick per real hour.
 
 Every important choice is an order:
 
@@ -224,11 +236,11 @@ Visibility is earned in layers:
 | :--- | :--- |
 | Homeworld sensors | The local neighborhood around worlds you hold |
 | Active scouts | A moving sensor envelope that paints what the scout passes |
-| Listening posts | Subspace traffic, and later the fact of a distant transmitter |
-| **Sensors & Radar** | Wider envelopes around every asset |
+| Listening Array *(proposed working name)* | Subspace traffic in range; captured traffic also lifts fog enough to know someone is out there |
+| **Sensors & Radar** *(Linguistics)* | Wider capture range around every Array |
 | **Deep Space Cartography** | The full Galaxy Map and the minimap overview |
 
-Until Deep Space Cartography is researched, the galaxy map is a privilege, not a birthright. You command from local radar, scout reports, and whatever the shroud has already given back.
+Until Deep Space Cartography is researched, the galaxy map is a privilege, not a birthright. You command from local sensors, scout reports, captured traffic, and whatever the shroud has already given back. Sensing and the Array sit in the Linguistics pillar; see [section 6.2](#62-linguistics-pillar--xenolinguistics-sensing-and-layered-cryptography) and [section 7](#7-cryptography-linguistics-and-partial-understanding-comms).
 
 ### 5.3 Visibility states
 
@@ -257,9 +269,9 @@ Prepopulation is how a running galaxy stays fair when commanders arrive on diffe
 
 ### 5A.1 Why it exists — late-join balance
 
-Every empire slot in a galaxy begins at tick 1 with one home planet and one colony ship. Players join a running galaxy or server at different times. A latecomer who started fresh on a late tick, with only that homeworld and colony ship, would be hopelessly behind early players who have already expanded, built, and evolved.
+Every empire slot in a galaxy begins at tick 1 with one home planet and one colony ship. Players join a running galaxy or server at different times. Because **1 tick = 1 real hour** ([section 3.1](#31-game-cadence)), a late joiner may be dozens or hundreds of hourly ticks behind. A latecomer who started fresh on that late tick, with only a homeworld and a colony ship, would be hopelessly behind early players who have already expanded, built, and evolved.
 
-The galaxy therefore keeps every slot alive from the first tick. A commander who arrives later inherits a living empire that has already been played forward, rather than a lonely start on an old clock.
+The galaxy therefore keeps every slot alive from the first tick. A commander who arrives later inherits a living empire that has already been played forward, rather than a lonely start on an old clock. Bot empires also send traffic, so a newcomer's signal archive is not empty once the Array is listening.
 
 ### 5A.2 How Prepopulation works
 
@@ -298,13 +310,13 @@ The live match in this repository still opens as a local campaign: one homeworld
 
 ## 6. Three-pillar skill system
 
-Research is how a commander grows. Skills sit in three pillars. Technical skill wins the board. Linguistics turns noise into intel. Diplomacy turns contact into durable arrangements.
+Research is how a commander grows. Skills sit in three pillars. Technical skill wins the board. Linguistics hears, decrypts, and translates. Diplomacy turns contact into durable arrangements. Radar and sensing now belong to Linguistics, with the Listening Array as their building.
 
 The live match currently trains a fifteen-line table drawn from classic WSA research: Construction, Environment, Population, Energy, Mining, Waves, Fuel, Propulsion, Production, Laser, Rockets, Shield, Armour, Spying, Counterspy. Each study costs credits that rise with the current level. The three-pillar tree below is the intended full system, and it already appears in the catalog as reference.
 
 ### 6.1 Technical pillar
 
-Technical skills build, move, see, fight, and hide.
+Technical skills build, move, fight, and hide.
 
 | Skill | What it changes for the commander |
 | :--- | :--- |
@@ -314,32 +326,34 @@ Technical skills build, move, see, fight, and hide.
 | **Propulsion** | Faster fleets and a shorter arrival time |
 | **Fuel** | Longer range and cheaper jumps |
 | **Production** | Faster yards and more efficient factories |
-| **Sensors & Radar** | Wider sensor envelopes around worlds, stations, and fleets |
-| **Deep Space Cartography** | Unlocks the full galaxy map and minimap; needs Sensors & Radar |
-| **Signal Interception** | Listening posts catch more subspace traffic |
+| **Deep Space Cartography** | Unlocks the full galaxy map and minimap; needs Sensors & Radar from Linguistics |
 | **Weapons & Defense** | The combat family: beam damage, missile payloads, screens that absorb fire, hull plating |
 | **Spying** | Covert scans of foreign worlds |
 | **Counter-Spying** | Detects and spoils hostile probes |
 | **Entropy Detection & Measurement** | Reveals a surveyed world’s Entropy Index |
 | **Entropy Harvesting** | Draws bonus fuel and energy from entropy; enables the Entropy Tap |
 
-In the Aether Relay reference tree, Weapons & Defense is split into Laser, Rockets, Shield, and Armour, and the technical pillar holds seventeen named skills. The player-facing family is the same: see farther, build faster, fly farther, hit harder, hide better, and eventually read and tap a world’s entropy.
+In the Aether Relay reference tree, Weapons & Defense is split into Laser, Rockets, Shield, and Armour. Sensing skills that once sat in Technical now sit in Linguistics. The player-facing technical family is: build faster, fly farther, hit harder, hide better, chart the map, and eventually read and tap a world’s entropy.
 
-### 6.2 Linguistics pillar — cryptography and translation
+### 6.2 Linguistics pillar — xenolinguistics, sensing, and layered cryptography
 
-Linguistics is a sequential decryption chain. Each step needs the one before it.
+Radar / sensing tech and its building now belong to the **Linguistics** pillar, not Technical. Linguistics covers **xenolinguistics** and **layered cryptography**.
 
-| Step | Skill | What becomes readable |
-| :--- | :--- | :--- |
-| 1 | **Signal Parsing** | Noise separates from structured traffic |
-| 2 | **Header Extraction** | Sender, recipient, sector, classification, timestamp, priority |
-| 3 | **Cipher Analysis** | Repeating cipher families begin to break |
-| 4 | **Frequency Decryption** | Common vocabulary returns from the traffic |
-| 5 | **Xenolinguistics** | An alien lexicon maps onto operational language |
-| 6 | **Semantic Reconstruction** | Clauses and conditions rebuild |
-| 7 | **Deep Cryptanalysis** | Full plaintext of intercepted comms |
+The building is a device where signals are **captured, sorted, decrypted, decoded, interpreted, and understood or confirmed**. The proposed working name is **Listening Array**. The owner did not name it; that name is a proposed default.
 
-You do not jump from ciphertext to a briefing. You earn each layer.
+| Skill | What it changes for the commander |
+| :--- | :--- |
+| **Sensors & Radar** | Wider capture range for the Listening Array; moved here from Technical |
+| **Signal Interception** | The Array catches more subspace traffic; moved here from Technical |
+| **Signal Parsing** | Noise separates from structured traffic |
+| **Header Extraction** | Sender direction, time, size, and type become readable while the body stays sealed |
+| **Cipher Analysis** | The Array can attack a sender's encoding layer |
+| **Frequency Decryption** | Revealed fragments begin to look like words |
+| **Xenolinguistics** | An alien or bot lexicon maps onto operational language |
+| **Semantic Reconstruction** | Clauses and conditions rebuild into literal meaning |
+| **Deep Cryptanalysis** | The highest reading of intercepted comms, including name confirmation |
+
+Linguistics level is also the reading ladder in [section 7](#7-cryptography-linguistics-and-partial-understanding-comms): there are **7 layers / levels**. You do not jump from ciphertext to a briefing. You earn each layer, wait two ticks for a pass, and refine what is still hidden.
 
 ### 6.3 Diplomatic pillar
 
@@ -361,21 +375,80 @@ A commander can intercept a message with Linguistics and still fail to understan
 
 ## 7. Cryptography, linguistics, and partial-understanding comms
 
-### 7.1 Intercepted adversary traffic
+Signals from other players can be decrypted depending on the level of cryptographic encoding they used. There are **7 layers / levels**. Linguistics is the reading skill. The Listening Array is the building that does the work. Diplomacy still decides whether a readable letter is fully meant.
 
-Listening posts catch subspace traffic. At the start of a campaign that traffic is unreadable ciphertext.
+Owner rules in this section are marked as such. Anything inferred beyond those rules is marked **proposed default**, so the owner can tune it.
 
-Raising Linguistics changes what you see, in order:
+### 7.1 The Listening Array
 
-1. **Ciphertext only.** You know a transmission exists. You cannot read it.
-2. **Headers open.** Sender, recipient, sector, timestamp, and priority become readable. The body stays encrypted.
-3. **Body begins to yield.** Cipher families, vocabulary, and lexicon come back in pieces.
-4. **Actionable intel.** Clauses, conditions, and operational meaning reconstruct.
-5. **Full plaintext.** Deep Cryptanalysis returns the complete intercepted message.
+**Proposed default — working name: Listening Array.** The owner did not name the building.
 
-Headers first is the point. Even a partial intercept can tell you *who spoke to whom, from where, and how urgently*, while the body remains a locked block.
+The Array replaces radar. Its range is how far you capture traffic. Captured traffic also lifts fog: you learn that someone is out there before you see them.
 
-### 7.2 Incoming messages — Linguistics versus Diplomacy
+**Proposed default — upgrades.** Upgrades extend range and add parallel decryption slots, so more than one sealed signal can be worked in the same two-tick window.
+
+A captured signal moves through six stages the commander can watch:
+
+1. **Capture.** The Array picks up a transmission within range.
+2. **Sort.** It is tagged by origin direction, type (fleet order, trade, diplomatic letter, broadcast), and the sender's encoding layer, without revealing content.
+3. **Decrypt.** The cipher layer is attacked. This is the two-tick pass.
+4. **Decode.** Revealed fragments become words in the sender's language. Xenolinguistics matters here for bot and alien empires.
+5. **Interpret.** Linguistics gives the literal meaning. The Diplomacy pillar adds intent and tone. Low Diplomacy still leaves clauses ambiguous.
+6. **Understood / Confirmed.** The message is filed as read. Hashed names can be confirmed when a real name is later discovered.
+
+### 7.2 Sender side — encoding layer
+
+**Proposed default.** Every outgoing message is sealed at an encoding layer from 1 to 7.
+
+- You cannot seal above your own Linguistics level.
+- Higher layers cost more power.
+- Sealing at layer 5 or higher delays sending by one tick.
+- Plain broadcasts (layer 0) are readable by anyone in range.
+
+The sender chooses how hard the letter is to read. The reader pays in Linguistics, power, and hours.
+
+### 7.3 Reader side — effective level
+
+**Proposed default.** Your effective reading level on a message equals your Linguistics level, minus one for every layer the sender sealed above your level.
+
+- You are level 6 and the letter is sealed at layer 7, so you read it at level 5.
+- You are level 3 against layer 7, so you get nothing past headers.
+- Below effective level 1 you see only headers (sender direction, time, size, type). Headers still come before content.
+
+### 7.4 The seven-level ladder
+
+Owner levels are marked. Levels 0, 4, 5, and 7 are **proposed defaults**.
+
+| Level | What you read |
+| :--- | :--- |
+| **0** *(proposed)* | Headers only; body stays ciphertext |
+| **1** *(owner)* | Decrypts 5% of the message, as random single words (names included) |
+| **2** *(owner)* | Decrypts 25% of the text, revealed in whole sentence blocks |
+| **3** *(owner)* | Each verb has a 50% chance to decrypt; sentence-block reveals from level 2 carry on |
+| **4** *(proposed)* | All verbs, plus about half the nouns and numbers; sentence shape is clear |
+| **5** *(proposed)* | About 90% of text; names and exact coordinates or quantities still masked |
+| **6** *(owner)* | The whole text is readable, but names are hashed out with SHA-256 |
+| **7** *(proposed)* | Full plaintext with real names, and the sender's wallet signature verified so you know it is genuine and untampered |
+
+### 7.5 Two-tick passes and refinement
+
+A decryption pass takes **two ticks**, and you can refine the encrypted text by trying multiple times.
+
+Because 1 tick = 1 real hour, one pass is a two-hour wait. You log out, come back, and see what the pass revealed.
+
+**Proposed default — refinement.** Words revealed on earlier passes stay revealed. Each new pass rolls again only on the still-hidden parts, so a level-1 or level-3 reader slowly fills the message in over many hours.
+
+**Proposed default — limits.** Each pass costs power from the Array's world. A level can never reveal more than its own ceiling: a level-2 reader cannot reach full text no matter how many passes.
+
+**Proposed default — archive.** Captured signals are kept in a signal archive so you can return to them later after leveling up.
+
+### 7.6 Name hashes and confirmation
+
+**Proposed default, built on the owner's level-6 hash rule.** At level 6 the same name always produces the same SHA-256 hash, so you can tell that two letters mention the same person or world without knowing who it is. That hash is a fingerprint.
+
+When you discover a name elsewhere — exploration, a treaty, a scout report — the Array can hash it and check. If it matches, the name is **confirmed** and unmasked in every archived message. This is what the confirmed stage means.
+
+### 7.7 Incoming messages — Linguistics versus Diplomacy
 
 When another empire messages you, two skills share the work.
 
@@ -388,9 +461,17 @@ Advancing Diplomacy unlocks full comprehension, intent reading, and treaty repli
 
 This is why the two pillars stay separate. A cryptographer can hand you a transcript. A diplomat can tell you what the transcript is for.
 
-### 7.3 Live match today
+### 7.8 Interplay with other systems
 
-The catalog describes Comms, Messages, Diplomacy, and the Linguistics chain. The live match does not yet intercept traffic or redact mail. Those desks are staged.
+**Proposed default.**
+
+- Captured traffic can reveal fleet movements and trade before you have the galaxy map.
+- Spying and Counter-Spying can raise or lower a sender's effective layer.
+- Bot empires from Prepopulation send traffic too, so a newcomer's archive is not empty.
+
+### 7.9 Live match today
+
+The catalog describes Comms, Messages, Diplomacy, and the Linguistics chain. The live match does not yet intercept traffic, run two-tick decryption passes, or redact mail. Those desks are staged. The Listening Array and the 7-level ladder are planned work; see [section 15](#15-phased-roadmap--stages-1-through-5).
 
 ---
 
@@ -733,7 +814,8 @@ The command surface uses square corners, a gold crosshair, gold left-edge hover,
 These appear as reference rows or whitepaper notes. They do not yet change the live match:
 
 - Deep Space Cartography as a map gate
-- Listening posts, ciphertext, headers, and progressive decryption
+- Hourly galaxy cadence: 1 tick = 1 real hour
+- Listening Array, sensing under Linguistics, ciphertext, headers, and the 7-level decryption ladder
 - The Linguistics versus Diplomacy split on incoming mail
 - The three-pillar skill tree as the live research desk
 - Station strata and the two-of-three planet limit
@@ -779,7 +861,7 @@ Until the empire design is fully wired, two languages coexist:
 | Worlds | Scoria, littoral, pelagic, and the rest of the orbital chain | Habitable, desert arid, desert tundra, oceanic, storm |
 | Works | Mines, labs, yards, ground | Twenty-three strata-bound structures |
 | Hulls | Five live keels | Eleven units |
-| Research | Fifteen classic lines | Three pillars, thirty-one skills |
+| Research | Fifteen classic lines | Three pillars; sensing and layered cryptography sit in Linguistics |
 | Stocks | Credits, minerals, crystals, gas | Credits/CRDT, metals, minerals, spice, oil, gas, population, power, research, energy |
 | Map | Blind start; stars light when a wing arrives | Four fog states, then a cartography gate |
 
@@ -821,7 +903,7 @@ Construction, Research, and Accounting stop mixing two economies.
 
 **Status: started. The blind opening is live. The rest is still staged.**
 
-v1.00 already hides every star you have not reached. A wing charts a star by arriving there. What is still ahead: the four visibility states, sensors and listening posts, and the Deep Space Cartography gate on the full map. Give worlds their strategic kinds, two-of-three strata, power bar, fuels, and later entropy. Life is already a number on a charted world; spending it is only partly in the match. Train the three pillars. Let intercepted traffic open from headers to plaintext. Let Diplomacy decide whether a message is only literal or fully meant.
+v1.00 already hides every star you have not reached. A wing charts a star by arriving there. What is still ahead: the four visibility states, the Listening Array, sensing under Linguistics, the 7-level decryption ladder with two-tick passes, and the Deep Space Cartography gate on the full map. Give worlds their strategic kinds, two-of-three strata, power bar, fuels, and later entropy. Life is already a number on a charted world; spending it is only partly in the match. Train the three pillars. Let intercepted traffic open from headers through the seven reading levels. Let Diplomacy decide whether a message is only literal or fully meant. Bind the galaxy clock to 1 tick = 1 real hour.
 
 This is the stage where Y10K becomes the Supreme Commander control center rather than a colony-and-fleet match with a catalog beside it.
 
@@ -851,7 +933,7 @@ These laws keep the game coherent as it grows.
 
 1. **The player is a commander.** The camera, the desks, and the orders all serve planetary empire, not single-ship piloting.
 2. **The galaxy is earned.** Sight, names, mail, and maps arrive through sensors, scouts, intercepts, and cartography. The one-time Prepopulation view at the portal is the seating exception; after takeover, fog returns.
-3. **Language is a skill.** Ciphertext, headers, literal text, and diplomatic meaning are different unlocks.
+3. **Language is a skill.** Ciphertext, headers, literal text, and diplomatic meaning are different unlocks. Sensing and the Listening Array belong to Linguistics. A decryption pass takes two hourly ticks.
 4. **Worlds specialize.** Strata limits, fuel ratios, and ship-versus-fleet rules make geography a decision.
 5. **Power and entropy are readable.** Potency versus consumption is a bar. Life and entropy are a later science.
 6. **Books stay honest.** Income, upkeep, and net belong on a ledger the commander can open.
@@ -866,6 +948,6 @@ These laws keep the game coherent as it grows.
 
 Y10K is a remembrance of Web Space Alliance, rebuilt as a Supreme Commander control center. WSA gives the tick, the worlds, the fleets, and the dense rail. EVE gives the workspace, the books, the markets, and the skills. Tiberian Sun gives the shroud, the power bar, the strata sidebar, and the crisp map order.
 
-You begin with one world and one colony ship. In the full design you also begin blind. A latecomer may first take over a bot empire that has been playing since tick 1, after one portal look at the present galaxy. Then you learn the galaxy by sending eyes, raising posts, training language, and earning the map. You hold worlds that cannot all do the same work. You keep a grid from browning out. You read a rival first as a header, then as a sentence, then as an intent. You sign what you order. You spend credits to live, and STAT to wear the command skin you earned.
+You begin with one world and one colony ship. In the full design you also begin blind. The galaxy clock is one tick per real hour: you log in, give orders, and return when those hours have resolved. A latecomer may first take over a bot empire that has been playing since tick 1, after one portal look at the present galaxy. Then you learn the galaxy by sending eyes, raising Arrays, training language, and earning the map. You hold worlds that cannot all do the same work. You keep a grid from browning out. You read a rival first as a header, then as a handful of words, then as a hashed name, then as an intent. You sign what you order. You spend credits to live, and STAT to wear the command skin you earned.
 
 The live match already lets you open that galaxy blind, chart it by sending a wing, read a world by its ring, hide the dock, and fly. Orders and yards are on the desks; making them spend a tick is the next work. Tourism, archaeology, the working transport circuit, and industry-as-power are written down and not yet paid out. The rest of this document is the empire those orders are growing toward.
