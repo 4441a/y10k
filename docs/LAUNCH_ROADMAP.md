@@ -1,13 +1,15 @@
 # Y10K launch roadmap
 
-This is the launch plan for `main` at `8b31628`, updated 29 Dec 2026 after Ionut answered the first launch questions. The inventory below is still grounded in the code, a local play of the match, and the gate commands. This document does not change gameplay.
+This is the launch plan for `main` at `8b31628`, updated 29 Dec 2026 after Ionut answered the launch questions. The inventory below is still grounded in the code on `main`, a local play of that match, and the gate commands. This document does not change gameplay.
+
+**GitHub `main` is the only source of truth.** A workspace change, an unmerged branch, or an open pull request does not count until it lands on `main` through a reviewed PR.
 
 Design sources on `main`:
 
 - [`whitepaper.md`](../whitepaper.md) — Aether Relay (`wsa-game-core`) notes in §§1–8, plus §9 “Remembered for Y10K”.
 - [`AGENTS.md`](../AGENTS.md) — App Builder workspace contract, not a Y10K contributor guide. Commit messages on `main` are short imperative sentences.
 
-Two open pull requests sit beside `main` and are not merged: [#1 Concept README](https://github.com/4441a/y10k/pull/1) and [#2 planet/ship names](https://github.com/4441a/y10k/pull/2). Whether they land first is still open.
+Open candidate pull requests, not live until merged: [#1 Concept README](https://github.com/4441a/y10k/pull/1), [#2 planet/ship names](https://github.com/4441a/y10k/pull/2), [#4 repo gates](https://github.com/4441a/y10k/pull/4), [#5 command surface](https://github.com/4441a/y10k/pull/5), [#6 books and bar](https://github.com/4441a/y10k/pull/6).
 
 ---
 
@@ -18,8 +20,11 @@ Ionut decided:
 1. **Live** means a persistent galaxy with other commanders. The match is shared and server-backed. A single-player browser match is not the release.
 2. **Launch design** is the full whitepaper §§1–8, with §9 as remembered additions.
 3. **Launch map** is the drifting star field, not the 10×8 quadrant grid. Where §§1–8 assume the grid, adapt the rule to the star field and flag the adaptation.
+4. **Sensing is not listening.** The Listening Post / Array is not radar. It only captures subspace traffic. Linguistics gates how much of that traffic is read. Charting comes from sensors: Orbital Satellite and Orbital Station envelopes, hull sensor stats, and the Sensors & Radar skill. A built sensor dish charts neighboring stars within its envelope on its own, before any message is read. Deep Space Cartography still gates the full map overview.
+5. **File and Pack are not commands.** Remove them from the command bar. Replace them with the whitepaper stances Passive / Normal / Aggressive, wired into combat when fleet orders become one rule. Formations go to the after-launch list.
+6. **GitHub `main` is the only source of truth.** Workspace changes count only once merged via reviewed PR.
 
-Still open, and listed again at the end: tick lengths, tick real time, siege rules, wallet / signed chain, and PR #1 / #2.
+Still open, and listed again at the end: tick lengths, tick real time, siege rules, and wallet / signed chain. PR #1 and PR #2 are reviewed below; whether to merge or close them is a recommendation, not a landed change.
 
 ---
 
@@ -31,11 +36,11 @@ These §§1–8 rules assume the quadrant grid. They stay in launch, rewritten o
 | :--- | :--- |
 | Galaxy is a 10×8 grid of 80 quadrants (`A1`–`J8`, `900×720`) | Keep the drifting star field: stars, orbiting worlds, black holes. A “sector” is a star and its worlds, not a grid cell. |
 | Blind start on homeworld **Meridian** | Live home is a habitat world at **Sol**. Keep Sol unless Ionut names a different home. Flagged, not decided as a rename. |
-| Fog paints sectors `shroud` → `contact` → `explored` → `visible` | Apply the four states to stars and their worlds. Arrival, sensors, and later cartography open a star, not a grid cell. |
-| Deep Space Cartography unlocks the full Galaxy Map and Minimap | The same gate opens the full star field and the minimap overview. |
-| Sensor coverage and fleet visibility by sector | Coverage follows star position, world orbit, and fleet post on the moving field. |
+| Fog paints sectors `shroud` → `contact` → `explored` → `visible` | Apply the four states to stars and their worlds. A star opens from arrival or from a sensor envelope, not from a grid cell and not from a listening post. |
+| Deep Space Cartography unlocks the full Galaxy Map and Minimap | The same gate opens the full star field and the minimap overview. Sensor dishes still chart their own neighborhood before that gate. |
+| Sensor coverage and fleet visibility by sector | Coverage follows star position, world orbit, fleet post, hull sensor stats, Sensors & Radar, and built Orbital Satellite / Orbital Station dishes. |
 | Trade hubs open a regional order book | A region is a neighborhood of nearby stars, not a quadrant. The neighborhood radius is still open. |
-| Listening posts capture subspace traffic by sector | Intercepts name a star / world on the field. |
+| Listening posts capture subspace traffic by sector | A Listening Post / Array only captures traffic on the star field. It does not chart stars. Linguistics decides how much of a captured message is readable. |
 | Campaign creation and AI placement by quadrant | Seat commanders and AI empires on stars in the live field. |
 
 The live ten visual kinds (scoria, littoral, pelagic, …) are not the whitepaper five strategic kinds. Binding those two lists is launch work and is flagged in the milestones below. Do not drop either list.
@@ -103,14 +108,14 @@ Whitepaper §§1–8 describe Aether Relay files under `src/core` and `src/ui`. 
 | `secp256k1` vault, signed action chain | Unused random `wallet` string. Feed is the match log. Wallet / signed chain remain an open question. |
 | Blind start on Meridian; Pause / Step / 1x / 2x / 5x | Blind start on Sol. Pause / 1x / 2x. No Step, no 5x. |
 | 10×8 quadrant map, 80 sectors | Drifting star field, 446 stars, 10 worlds each. Launch keeps the star field. |
-| Four fog states; Deep Space Cartography gate | Binary charted / uncharted. Arrival charts a star. |
+| Four fog states; Deep Space Cartography gate | Binary charted / uncharted. Arrival charts a star. No sensor dish, hull sensor envelope, or Sensors & Radar charting yet. |
 | Five planet kinds, strata, power vs consumption, entropy | Ten visual kinds and four hues. `energy` is a starting number. Life is a display / bombard counter. |
 | Stocks: credits, metals, minerals, energy, research; fuels spice / oil / gas | Credits, minerals, crystals, gas. Research is a point count. |
 | 23 strata-bound buildings | Four instant works: mines, labs, yards, ground. Catalog rows are REF. |
 | 11 hulls, fuel caps, hangars, queues | Five hulls, instant keels, no fuel spend. |
-| Missions `move` / `scout` / `colonize`; stances Passive / Normal / Aggressive | Move / patrol / waypoint / stop plus hull acts. Colonize happens on arrival if a colony hull is present. |
+| Missions `move` / `scout` / `colonize`; stances Passive / Normal / Aggressive | Move / patrol / waypoint / stop plus File / Pack formation and hull acts. Colonize happens on arrival if a colony hull is present. File / Pack are due to leave the bar. |
 | 31 skills in three pillars, research queues | 15 WSA lines, instant study. Only Propulsion, Fuel, and Spying are read, and Propulsion / Fuel only change sheet numbers. |
-| Listening posts, linguistics, diplomacy desks | Catalog REF only. |
+| Listening posts, linguistics, diplomacy desks | Catalog REF only. A listening post must not be wired as radar. |
 | Double-entry ledger, trade hubs, AI market books | Stocks, rates, and a books list. No upkeep. |
 | AI empires that build, marshal, and trade | `press` grows fighters and sends a wing. |
 | 22-window shell, three commander modes, themes, SKNS, STAT Lens | Tactical dock and LOOK panel. |
@@ -157,11 +162,15 @@ Whitepaper §9, remembered for Y10K and part of launch:
 
 12. **Unwired rules.** War, ally, trade, spy, raze, scrap, and forget can change state in `galaxy.ts` and have no dock orders.
 
-13. **LOOK covers DOCK.** On a 1280×800 view the LOOK tab sits on the bar DOCK button. The floating DOCK tab still opens the dock. On a 390×844 view LOOK covers the right end of the order row (FILE / PACK / STOP). The dock’s `max-height: calc(100% - 58px)` is shorter than the two-row bar, so the dock runs past the bottom of an 800px view.
+13. **LOOK covers DOCK on `main`.** On a 1280×800 view the LOOK tab sits on the bar DOCK button. The floating DOCK tab still opens the dock. On a 390×844 view LOOK covers the right end of the order row (FILE / PACK / STOP). The dock’s `max-height: calc(100% - 58px)` is shorter than the two-row bar, so the dock runs past the bottom of an 800px view. PR #5 proposes the surface fix and is not on `main` yet.
 
 14. **`AGENTS.md` and `README.md` do not describe this game.** README is the line `wsagame`. The favicon label is “Fibonacci Yard”.
 
 15. **The client owns the match.** Tick, fleets, and rival pressure run in the browser. Other commanders cannot share that state.
+
+16. **File and Pack are still bar commands on `main`.** They only change wing drawing. Launch removes them and puts Passive / Normal / Aggressive on the bar.
+
+17. **Charting is arrival-only on `main`.** Listening is not live. When sensors land, a dish must chart neighboring stars on its own. A listening post must not.
 
 ---
 
@@ -199,7 +208,7 @@ Restore the missing `.grok/app-env.json` the tests expect, or narrow those tests
 
 ### 2. Clear the command surface
 
-Uncover the bar DOCK button, keep LOOK off the order row on a phone, and size the dock to the real bar so BOOKS can be reached by scrolling.
+Uncover the bar DOCK button, keep LOOK off the order row on a phone, and size the dock to the real bar so BOOKS can be reached by scrolling. This milestone does not have to change the order row. FILE and PACK stay until milestone 16 unless a later surface PR chooses to drop them.
 
 **Done when:** desktop and 390×844 can open DOCK, LOOK, BOOKS, and every order button without overlap.
 
@@ -271,27 +280,27 @@ Add the missing hulls, fuel caps, and the shipyard vs Fleet Command Yard split. 
 
 ### 14. Port the 31 skills and research queues
 
-Replace the 15 live lines with the three pillars. Keep Linguistics and Diplomacy sequential as the whitepaper writes them.
+Replace the 15 live lines with the three pillars. Keep Sensors & Radar on the Technical pillar, as whitepaper §7 writes it. Keep Linguistics and Diplomacy sequential.
 
 **Done when:** each skill can be trained, prerequisites hold, and a finished level changes the matching rule.
 
-### 15. Port fog, cartography, and sensors onto stars
+### 15. Port fog, sensors, and cartography onto stars
 
-Apply the four visibility states to stars and worlds. Gate the full map and minimap on Deep Space Cartography.
+Apply the four visibility states to stars and worlds. Charting comes from sensors only: Orbital Satellite and Orbital Station envelopes, hull sensor stats, and Sensors & Radar. A built sensor dish charts neighboring stars inside its envelope on its own, before any message is read. Deep Space Cartography still gates the full map and minimap overview. A Listening Post / Array does not chart.
 
-**Done when:** a new commander starts blind on their home star; a scout or sensor can raise a star to contact / explored / visible; the full field stays shut until cartography.
+**Done when:** a new commander starts blind on their home star; a scout, hull sensor, or built dish can raise a neighboring star without reading a message; a listening post alone charts nothing; the full field stays shut until cartography.
 
 ### 16. Port movement, stances, and colonize orders
 
-Make `move`, `scout`, and `colonize` real orders with Passive / Normal / Aggressive stances. Fuel limits travel. Adapt sector hops to star-to-star flight.
+Make `move`, `scout`, and `colonize` real orders. Remove File and Pack from the command bar and the dock. Put Passive / Normal / Aggressive on the bar. Fuel limits travel. Adapt sector hops to star-to-star flight. Formations stay off this milestone.
 
-**Done when:** a colony order founds an empty world; a move spends fuel; stance is visible on the wing.
+**Done when:** File and Pack are gone from the bar; a wing shows Passive, Normal, or Aggressive; a colony order founds an empty world; a move spends fuel.
 
 ### 17. Port combat resolution
 
-Add attack / defense resolution from hull stats and combat skills. Do not replace the live capture rule with §9 siege until Ionut answers that question.
+Add attack / defense resolution from hull stats and combat skills. Wire Passive / Normal / Aggressive into that fight. Do not replace the live capture rule with §9 siege until Ionut answers that question.
 
-**Done when:** two wings in the same place resolve a fight from ATK / DEF; the log names the result.
+**Done when:** two wings in the same place resolve a fight from ATK / DEF and stance; the log names the result.
 
 ### 18. Port the double-entry ledger and planetary P&L
 
@@ -313,9 +322,9 @@ Each AI empire builds, marshals, flies, and refreshes market orders on the tick.
 
 ### 21. Port signals, linguistics, and diplomacy
 
-Listening posts intercept traffic. Linguistics opens headers, then bodies. Diplomacy opens contact, treaties, pacts, and alliances.
+A Listening Post / Array captures subspace traffic and does not chart stars. Linguistics opens headers, then bodies. Diplomacy opens contact, treaties, pacts, and alliances.
 
-**Done when:** an unread intercept is ciphertext; training the chain reveals the next layer; a pact can be offered only after the matching skill.
+**Done when:** an unread intercept is ciphertext; training the chain reveals the next layer; raising a listening post does not chart a neighboring star; a pact can be offered only after the matching skill.
 
 ### 22. Port the command shell that §§1–8 name
 
@@ -335,7 +344,33 @@ Write a run sheet. Replace the leftover favicon name. Add a share card if the pu
 
 **Done when:** two commanders can open the public URL, share one galaxy, and resume it after a refresh.
 
-Wallet unlock, signed orders, CRDT, STAT, and SKNS wait on the wallet question below. Do not start that work until Ionut answers.
+Wallet unlock, signed orders, CRDT, STAT, SKNS, and wing formations wait on the after-launch list. Formations are not launch commands. Do not start wallet work until Ionut answers.
+
+---
+
+## Review of candidate PRs
+
+These branches are not live. Recommendation only.
+
+### PR #1 — Concept README
+
+**Recommendation: close, do not merge as written.**
+
+It names itself the single source of truth. GitHub `main` is the only source of truth. It also disagrees with the launch design:
+
+- Listening / Array is treated as radar and as a fog lift. Launch sensing charts from dishes, hulls, and Sensors & Radar. Listening only captures traffic.
+- Sensors & Radar is moved into Linguistics. Whitepaper §§1–8 keep Sensors & Radar on the Technical pillar.
+- File and Pack are still live orders.
+- Tick real time is written as 1 tick = 1 real hour. That question is still open.
+- The live-match inventory is already behind `main`.
+
+A later rewrite could land as player notes that defer to `main` and `whitepaper.md`. That rewrite is not this PR.
+
+### PR #2 — planet names and ship codes
+
+**Recommendation: do not merge yet. Close, or rewrite after the 11-hull port.**
+
+All-caps planet names are a display choice and do not block the star field or multiplayer. The SHA-256 ship-code scheme is not in the whitepaper, covers only the five live hulls, and would have to be redone when the 11 hulls land. `main` stays the source of truth until Ionut asks for that naming.
 
 ---
 
@@ -345,6 +380,6 @@ Wallet unlock, signed orders, CRDT, STAT, and SKNS wait on the wallet question b
 2. What is one tick in real time for the persistent galaxy? The live client currently pays a tick after about 60 seconds at 1x.
 3. Is §9 siege (bombard, then land, then resistance) the launch capture rule, or does the live power-vs-defense capture stay?
 4. Do the `secp256k1` wallet and signed action chain belong in this release, beside commander accounts?
-5. Should PR #1 and PR #2 land before feature work continues?
-6. Whitepaper homeworld is Meridian; the live home is Sol. Keep Sol?
-7. What star-field radius is a trade “region”?
+5. Whitepaper homeworld is Meridian; the live home is Sol. Keep Sol?
+6. What star-field radius is a trade “region”?
+7. Do you accept the close recommendations for PR #1 and PR #2?
