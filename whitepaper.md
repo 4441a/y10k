@@ -108,18 +108,16 @@ There are no separate star entities; the galaxy is a **10×8 grid of 80 quadrant
 
 ## 7. Skill Tree (31 Skills Across 3 Pillars)
 
-### Technical Pillar (17 Skills)
+### Technical Pillar (15 Skills)
 - `Construction` (max 10) — Faster planetary builds and extra slots
 - `Mining` (max 10) — Extractor yield for metals and minerals
 - `Energy` (max 10) — Power plant output and grid stability
 - `Propulsion` (max 10) — Fleet speed and lower ETA
 - `Fuel` (max 10) — Fuel range and cheaper jumps
 - `Production` (max 10) — Shipyard throughput and factory efficiency
-- `Sensors & Radar` (max 10) — Wider sensor envelopes around assets
-- `Deep Space Cartography` (max 5, prereq `Sensors & Radar` 1) — Unlocks the full Galaxy Map and Minimap overview
+- `Deep Space Cartography` (max 5, prereq `Sensors & Radar` 1) — Unlocks the full Galaxy Map and Minimap overview. The prerequisite sits in Linguistics.
 - `Entropy Detection & Measurement` (max 5) — Reveals each surveyed planet's Entropy Index
 - `Entropy Harvesting` (max 5, prereq `Entropy Detection` 1) — Draw fuel and energy from planetary entropy (enables `Entropy Tap`)
-- `Signal Interception` (max 10) — Listening posts catch more subspace traffic
 - `Laser` (max 10) — Beam weapon damage for combat fleets
 - `Rockets` (max 10) — Missile payloads for bombers and cruisers
 - `Shield` (max 10) — Defensive screens that absorb fire
@@ -127,14 +125,18 @@ There are no separate star entities; the galaxy is a **10×8 grid of 80 quadrant
 - `Spying` (max 10) — Covert scans of foreign worlds
 - `Counter-Spying` (max 10) — Detect and spoil hostile probes
 
-### Linguistics Pillar (7 Skills, Sequential Decryption Chain)
-1. `Signal Parsing` (max 5) — Separate noise from structured traffic
-2. `Header Extraction` (max 5, prereq `Signal Parsing` 1) — Read `FROM`, `TO`, `SECTOR`, `CLASSIFICATION`, `TIMESTAMP`
-3. `Cipher Analysis` (max 8, prereq `Header Extraction` 1) — Break repeating cipher families
-4. `Frequency Decryption` (max 8, prereq `Cipher Analysis` 1) — Recover common vocabulary from traffic
-5. `Xenolinguistics` (max 8, prereq `Frequency Decryption` 1) — Map alien lexicons onto operational language
-6. `Semantic Reconstruction` (max 8, prereq `Xenolinguistics` 1) — Rebuild clauses and conditional meaning
-7. `Deep Cryptanalysis` (max 5, prereq `Semantic Reconstruction` 1) — Full plaintext recovery of intercepted comms
+### Linguistics Pillar (9 Skills)
+Sensing lives here, not under Technical. The building is the Listening Array. It does not find a star by its light. It finds a neighbor because something next door is transmitting structure. A mind that never speaks is never charted by this pillar.
+
+1. `Sensors & Radar` (max 10) — How far the Array listens. A neighbor is charted when the signal has the shape of speech, not because the star is bright.
+2. `Signal Interception` (max 10, prereq `Sensors & Radar` 1) — The Array catches more traffic inside that reach.
+3. `Signal Parsing` (max 5, prereq `Signal Interception` 1) — Zipf's test. A few tokens are constant and most are rare. That slope is a lexicon. Star noise fails it.
+4. `Header Extraction` (max 5, prereq `Signal Parsing` 1) — Who, where, when. A sender who can transmit has a history. The body stays sealed.
+5. `Cipher Analysis` (max 8, prereq `Header Extraction` 1) — The layer may be an engineered code, in the manner of Lincos, and not a mother tongue. Math and a repeated family come before a sentence.
+6. `Frequency Decryption` (max 8, prereq `Cipher Analysis` 1) — The common tokens, by rank. Fragments start to look like words.
+7. `Xenolinguistics` (max 8, prereq `Frequency Decryption` 1) — Map their words onto yours. You study the lexicon. You do not absorb it. It works only if they still talk about someone, somewhere, sometime. Hierarchy is a bet, not a promise.
+8. `Semantic Reconstruction` (max 8, prereq `Xenolinguistics` 1) — Their cuts of the world are not yours. Clauses and conditions, not a glossary.
+9. `Deep Cryptanalysis` (max 5, prereq `Semantic Reconstruction` 1) — Plaintext. A mind with no speaker never arrives here.
 
 ### Diplomatic Pillar (7 Skills)
 - `First Contact Protocols` (max 5) — Open a channel once a foreign power is identified

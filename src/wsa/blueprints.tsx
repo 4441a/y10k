@@ -6,12 +6,16 @@ export type Plate = {
   specs: [string, string][];
 };
 
+import { HULLS } from "@/wsa/hulls";
+
 export const PLATES: Plate[] = [
-  { id: "scout", group: "Ship", name: "Scout", line: "Fast eye. It finds worlds and does almost no harm.", specs: [["Cost", "200 min"], ["Role", "sight"], ["Hull", "light"]] },
-  { id: "fighter", group: "Ship", name: "Fighter", line: "The arm that takes a world. Two of these beat a bare garrison.", specs: [["Cost", "400 min"], ["Role", "assault"], ["Hull", "wedge"]] },
-  { id: "bomber", group: "Ship", name: "Bomber", line: "Drops on ground works. Use it when a world has yards and guns.", specs: [["Cost", "700 min"], ["Role", "ground"], ["Hull", "bay"]] },
-  { id: "frigate", group: "Ship", name: "Frigate", line: "The heavy hull. One frigate is worth six fighters in a siege.", specs: [["Cost", "1200 min"], ["Role", "line"], ["Hull", "keel"]] },
-  { id: "colony", group: "Ship", name: "Colony", line: "Spent when it founds an empty world. It does not fight.", specs: [["Cost", "900 min"], ["Role", "found"], ["Hull", "module"]] },
+  ...HULLS.map((hull) => ({
+    id: hull.id,
+    group: "Ship" as const,
+    name: hull.name,
+    line: hull.line,
+    specs: [["Cost", `${hull.cost} min`], ["Class", hull.group], ["Mark", hull.mark]] as [string, string][],
+  })),
   { id: "mines", group: "Building", name: "Mines", line: "Pulls minerals. Red worlds pay more per level.", specs: [["Cost", "500 min"], ["Gives", "minerals"], ["Needs", "a world"]] },
   { id: "labs", group: "Building", name: "Labs", line: "Pulls crystals. Spice worlds pay more.", specs: [["Cost", "800 cry"], ["Gives", "crystals"], ["Needs", "a world"]] },
   { id: "yards", group: "Building", name: "Yards", line: "One yard lets the world lay keels. No yard, no ships.", specs: [["Cost", "1500 min"], ["Gives", "ships"], ["Needs", "minerals"]] },
