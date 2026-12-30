@@ -1,3 +1,5 @@
+import { sha256Hex } from "./sha256.ts";
+
 export const GAL = 2000;
 export const SUN_GAP = 250;
 export const HOME = { i: 0, j: 0, x: 0, y: 0 };
@@ -202,16 +204,16 @@ function adjacentShell(stream: number) {
 }
 
 const CHAIN: { kind: string; name: string; t: number; size: number; hue: Hue }[] = [
-  { kind: "scoria", name: "scoria", t: 0.02, size: 1, hue: "mineral" },
-  { kind: "nimbus", name: "nimbus", t: 0.1, size: 2, hue: "fuel" },
-  { kind: "glint", name: "glint", t: 0.18, size: 1, hue: "fuel" },
-  { kind: "littoral", name: "littoral", t: 0.28, size: 2, hue: "habitat" },
-  { kind: "ochre", name: "ochre", t: 0.38, size: 1, hue: "mineral" },
-  { kind: "cinder", name: "cinder", t: 0.48, size: 2, hue: "mineral" },
-  { kind: "zephyr", name: "zephyr", t: 0.6, size: 4, hue: "fuel" },
-  { kind: "aureate", name: "aureate", t: 0.72, size: 3, hue: "fuel" },
-  { kind: "pelagic", name: "pelagic", t: 0.84, size: 4, hue: "habitat" },
-  { kind: "brine", name: "brine", t: 1, size: 3, hue: "habitat" },
+  { kind: "scoria", name: "SCORIA", t: 0.02, size: 1, hue: "mineral" },
+  { kind: "nimbus", name: "NIMBUS", t: 0.1, size: 2, hue: "fuel" },
+  { kind: "glint", name: "GLINT", t: 0.18, size: 1, hue: "fuel" },
+  { kind: "littoral", name: "LITTORAL", t: 0.28, size: 2, hue: "habitat" },
+  { kind: "ochre", name: "OCHRE", t: 0.38, size: 1, hue: "mineral" },
+  { kind: "cinder", name: "CINDER", t: 0.48, size: 2, hue: "mineral" },
+  { kind: "zephyr", name: "ZEPHYR", t: 0.6, size: 4, hue: "fuel" },
+  { kind: "aureate", name: "AUREATE", t: 0.72, size: 3, hue: "fuel" },
+  { kind: "pelagic", name: "PELAGIC", t: 0.84, size: 4, hue: "habitat" },
+  { kind: "brine", name: "BRINE", t: 1, size: 3, hue: "habitat" },
 ];
 
 const STARS = [
@@ -526,7 +528,7 @@ function spawnNode(d: Dot): Node {
 export function bodyFile(i: number, j: number) {
   const s = SUNS[i];
   if (!s) return null;
-  const orbits = s.planets.map((p, idx) => ({ j: idx, name: p.name, size: p.size }));
+  const orbits = s.planets.map((p, idx) => ({ j: idx, name: planetName(p.name), size: p.size }));
   const sunRows: [string, string][] = [
     ["Star", s.name],
     ["Star hue", s.hue],
@@ -545,13 +547,13 @@ export function bodyFile(i: number, j: number) {
     ["X", s.x.toFixed(0)],
     ["Y", s.y.toFixed(0)],
     ["Planets", String(s.planets.length)],
-    ["Chain", s.planets.map((p) => p.name).join(", ")],
+    ["Chain", s.planets.map((p) => planetName(p.name)).join(", ")],
   ];
   if (j >= 0 && s.planets[j]) {
     const p = s.planets[j];
     const at = planetXY(s, p);
     return {
-      title: p.name,
+      title: planetName(p.name),
       star: s.name,
       rows: [
         ["Body", "planet"],
@@ -583,7 +585,7 @@ export function placeOf(i: number, j: number) {
   if (j >= 0 && s.planets[j]) {
     const p = s.planets[j];
     const at = planetXY(s, p);
-    return { i, j, x: at.x, y: at.y, code: p.name, size: p.size, color: s.color };
+    return { i, j, x: at.x, y: at.y, code: planetName(p.name), size: p.size, color: s.color };
   }
   return { i, j: -1, x: s.x, y: s.y, code: s.name, size: 2, color: s.color };
 }
@@ -618,7 +620,7 @@ export function pickBody(wx: number, wy: number, reach: number, seen: string[] =
       const dd = (at.x - wx) ** 2 + (at.y - wy) ** 2;
       if (dd < bestD) {
         bestD = dd;
-        best = { i, j: p, x: at.x, y: at.y, code: pl.name, size: pl.size, color: s.color };
+        best = { i, j: p, x: at.x, y: at.y, code: planetName(pl.name), size: pl.size, color: s.color };
       }
     }
   }
@@ -864,7 +866,7 @@ export function systemOf(i: number, j: number) {
   const planets: OrbitBody[] = [];
   for (let p = 0; p < n; p += 1) {
     planets.push({
-      name: `${star.code}-${"bcdefg"[p]}`,
+      name: `${star.code}-${"bcdefg"[p]}`.toUpperCase(),
       hue: hues[Math.floor(mix(i, j, 10 + p) * hues.length)],
       size: 1 + Math.floor(mix(i, j, 20 + p) * 3),
       ring: p,
@@ -1166,9 +1168,13 @@ export function orbiters(_world: World, _p: Planet) {
   return [] as Planet[];
 }
 
+export function planetName(name: string) {
+  return name.toUpperCase();
+}
+
 function blank(id: number, name: string, hue: Hue, owner: string, sx: number, sy: number, dim: number, body: "star" | "planet"): Planet {
   return {
-    id, name, gx: sx, gy: sy, hue, owner,
+    id, name: planetName(name), gx: sx, gy: sy, hue, owner,
     pop: owner ? 900 : 0, popMax: 1800, energy: 20,
     mines: hue === "mineral" ? 3 : 1, labs: hue === "habitat" ? 2 : 0, constr: 1,
     ground: 0, shield: 0, spaceDef: 0, yards: owner === "You" ? 1 : 0,
@@ -1185,7 +1191,7 @@ export function closestPlanets(x: number, y: number, n = 3) {
     s.planets.forEach((p, j) => {
       const at = planetXY(s, p);
       const d = (at.x - x) ** 2 + (at.y - y) ** 2;
-      const row = { d, i: s.id, j, name: p.name, sun: s.name };
+      const row = { d, i: s.id, j, name: planetName(p.name), sun: s.name };
       if (best.length < n) best.push(row);
       else if (d < best[best.length - 1].d) best[best.length - 1] = row;
       best.sort((a, b) => a.d - b.d);
@@ -1212,7 +1218,7 @@ export function bodyAt(i: number, j: number) {
   if (j < 0 || !s.planets[j]) return { x: s.x, y: s.y, name: s.name, kind: "star", hue: "fuel" as Hue, size: 0 };
   const p = s.planets[j];
   const at = planetXY(s, p);
-  return { x: at.x, y: at.y, name: p.name, kind: p.kind, hue: p.hue, size: p.size };
+  return { x: at.x, y: at.y, name: planetName(p.name), kind: p.kind, hue: p.hue, size: p.size };
 }
 
 export function lifeOf(hue: string, size: number) {
@@ -1252,10 +1258,33 @@ export function factionTag(owner: string) {
   return owner.slice(0, 2).toUpperCase();
 }
 
+/** Ship-type index k takes SHA-256 hex chars h[k] and h[63-k] of the owner name. */
+export const SHIP_CODE: Record<string, { k: number; mid: string; tail: string; role: string }> = {
+  colony: { k: 0, mid: "100", tail: "30", role: "the colony ship" },
+  scout: { k: 1, mid: "104", tail: "04", role: "the scout" },
+  fighter: { k: 2, mid: "108", tail: "08", role: "the fighter" },
+  bomber: { k: 3, mid: "109", tail: "09", role: "the bomber" },
+  frigate: { k: 4, mid: "116", tail: "16", role: "the frigate" },
+};
+
+export function shipCode(owner: string, kind: string) {
+  const spec = SHIP_CODE[kind] ?? SHIP_CODE.fighter;
+  const h = sha256Hex(owner);
+  const first = h[spec.k] ?? "0";
+  const last = h[63 - spec.k] ?? "0";
+  return `${first}${spec.mid}${last}${spec.tail}`.toLowerCase();
+}
+
 export function shipPlate(fleet: Fleet) {
-  const hull = fleet.colony > 0 ? ["C-12", "the colony ship"] : fleet.frigate > 0 ? ["R-16", "the frigate"] : fleet.bomber > 0 ? ["B-09", "the bomber"] : fleet.scout > 0 ? ["S-04", "the scout"] : ["F-08", "the fighter"];
-  const code = `${hull[0].replace("-", "")}${factionTag(fleet.owner)}`;
-  return { code, role: hull[1], title: `${fleet.name} ${code}` };
+  const kind = wingKind(fleet);
+  const spec = SHIP_CODE[kind] ?? SHIP_CODE.fighter;
+  const code = shipCode(fleet.owner, kind);
+  return { code, role: spec.role, title: `${fleet.name} ${code}` };
+}
+
+export function shipLabel(fleet: Fleet) {
+  const plate = shipPlate(fleet);
+  return `${fleet.name.toUpperCase()} ${plate.code}`;
 }
 
 export function wingKind(fleet: Fleet) {
@@ -1654,7 +1683,7 @@ export function chartedWorlds(world: World) {
     sun.planets.forEach((p, j) => {
       const held = world.planets.find((row) => row.sunId === sun.id && row.pj === j && row.body === "planet");
       if (held?.owner === world.you) return;
-      rows.push({ i: sun.id, j, name: p.name, kind: p.kind, owner: held?.owner ?? "" });
+      rows.push({ i: sun.id, j, name: planetName(p.name), kind: p.kind, owner: held?.owner ?? "" });
     });
   }
   return rows;
