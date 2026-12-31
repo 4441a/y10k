@@ -402,7 +402,8 @@ function paintWorld(ctx: CanvasRenderingContext2D, x: number, y: number, r: numb
   ctx.fill();
 }
 
-export function drawGalaxy(ctx: CanvasRenderingContext2D, cam: { x: number; y: number; k: number }, w: number, h: number) {
+export function drawGalaxy(ctx: CanvasRenderingContext2D, cam: { x: number; y: number; k: number }, w: number, h: number, seen: string[] = []) {
+  const open = new Set(seen);
   const k = cam.k;
   const pad = 2800;
   const x0 = cam.x - w / 2 / k - pad;
@@ -412,6 +413,7 @@ export function drawGalaxy(ctx: CanvasRenderingContext2D, cam: { x: number; y: n
   const visible: Sun[] = [];
   for (const s of SUNS) {
     if (s.x < x0 || s.x > x1 || s.y < y0 || s.y > y1) continue;
+    if (open.size && !open.has(String(s.id))) continue;
     visible.push(s);
   }
   for (const s of visible) {
@@ -453,6 +455,17 @@ export function drawGalaxy(ctx: CanvasRenderingContext2D, cam: { x: number; y: n
     ctx.fill();
   }
   for (const hole of HOLES) {
+    let near = open.size === 0;
+    if (!near) {
+      for (const id of open) {
+        const sun = SUNS[Number(id)];
+        if (sun && Math.hypot(sun.x - hole.x, sun.y - hole.y) < 8000) {
+          near = true;
+          break;
+        }
+      }
+    }
+    if (!near) continue;
     paintHole(ctx, (hole.x - cam.x) * k + w / 2, (hole.y - cam.y) * k + h / 2, Math.max(2.4, hole.r * 70 * k));
   }
 }
@@ -575,20 +588,24 @@ export function placeOf(i: number, j: number) {
   return { i, j: -1, x: s.x, y: s.y, code: s.name, size: 2, color: s.color };
 }
 
-export function drawSunMap(ctx: CanvasRenderingContext2D, x: number, y: number, mw: number, mh: number) {
+export function drawSunMap(ctx: CanvasRenderingContext2D, x: number, y: number, mw: number, mh: number, seen: string[] = []) {
   const span = GAL_SPAN;
   const half = span / 2;
+  const open = new Set(seen);
   for (const s of SUNS) {
+    if (open.size && !open.has(String(s.id))) continue;
     ctx.fillStyle = s.color;
     ctx.fillRect(x + ((s.x + half) / span) * mw, y + ((s.y + half) / span) * mh, 1.3, 1.3);
   }
 }
 
-export function pickBody(wx: number, wy: number, reach: number) {
+export function pickBody(wx: number, wy: number, reach: number, seen: string[] = []) {
+  const open = new Set(seen);
   let best: { i: number; j: number; x: number; y: number; code: string; size: number; color: string } | null = null;
   let bestD = reach * reach;
   for (let i = 0; i < SUNS.length; i += 1) {
     const s = SUNS[i];
+    if (open.size && !open.has(String(s.id))) continue;
     if (Math.abs(s.x - wx) > reach + 2800 || Math.abs(s.y - wy) > reach + 2800) continue;
     const d = (s.x - wx) ** 2 + (s.y - wy) ** 2;
     if (d < bestD) {
@@ -1037,6 +1054,7 @@ export type Planet = {
   hostId: number;
   pj: number;
   kind: string;
+  life?: number;
 };
 
 export type Fleet = {
@@ -1084,6 +1102,7 @@ export type World = {
   research: number;
   tech: Record<string, number>;
   log: string[];
+  seen: string[];
   ally: string;
   war: string[];
   rivals: { name: string; points: number; buildings: number; ships: number; research: number }[];
@@ -1156,6 +1175,7 @@ function blank(id: number, name: string, hue: Hue, owner: string, sx: number, sy
     troops: 0, troopCap: 200, free: 3000, loyalty: owner === "You" ? 80 : 40,
     sx, sy, aAu: 1, period: 365, phase: 0, re: dim, dim, body,
     sunId: -1, hostId: -1, pj: -1, kind: body,
+    life: lifeOf(hue, dim),
   };
 }
 
@@ -1189,10 +1209,24 @@ export function pushLog(world: World, text: string): string[] {
 export function bodyAt(i: number, j: number) {
   const s = SUNS[i];
   if (!s) return null;
-  if (j < 0 || !s.planets[j]) return { x: s.x, y: s.y, name: s.name, kind: "star", hue: "fuel" as Hue };
+  if (j < 0 || !s.planets[j]) return { x: s.x, y: s.y, name: s.name, kind: "star", hue: "fuel" as Hue, size: 0 };
   const p = s.planets[j];
   const at = planetXY(s, p);
-  return { x: at.x, y: at.y, name: p.name, kind: p.kind, hue: p.hue };
+  return { x: at.x, y: at.y, name: p.name, kind: p.kind, hue: p.hue, size: p.size };
+}
+
+export function lifeOf(hue: string, size: number) {
+  if (hue === "habitat") return Math.round(28 + size * 16);
+  if (hue === "spice") return Math.round(12 + size * 8);
+  if (hue === "mineral") return 3;
+  return 7;
+}
+
+export function bodyRadius(i: number, j: number, k: number) {
+  const s = SUNS[i];
+  const p = j >= 0 ? s?.planets[j] : null;
+  if (!s || !p) return 4;
+  return Math.max(1.2, gravOf(s.scale).core * (0.14 + p.size * 0.056) * k);
 }
 
 export function bodyLabel(kind: string, hue: string) {
@@ -1224,6 +1258,36 @@ export function shipPlate(fleet: Fleet) {
   return { code, role: hull[1], title: `${fleet.name} ${code}` };
 }
 
+export function wingKind(fleet: Fleet) {
+  if (fleet.colony > 0) return "colony";
+  if (fleet.frigate > 0) return "frigate";
+  if (fleet.bomber > 0) return "bomber";
+  if (fleet.scout > 0) return "scout";
+  return "fighter";
+}
+
+export function actsFor(fleet: Fleet) {
+  const acts: string[] = [];
+  if (fleet.colony > 0) acts.push("colonize");
+  if (fleet.scout > 0) acts.push("scan", "spy");
+  if (fleet.bomber > 0) acts.push("bomb");
+  if (fleet.frigate > 0) acts.push("siege", "breach");
+  if (fleet.fighter > 0) acts.push("destroy");
+  return acts;
+}
+
+export function kindCounts(fleets: Fleet[]) {
+  const counts = { colony: 0, scout: 0, fighter: 0, bomber: 0, frigate: 0 };
+  for (const f of fleets) {
+    counts.colony += f.colony;
+    counts.scout += f.scout;
+    counts.fighter += f.fighter;
+    counts.bomber += f.bomber;
+    counts.frigate += f.frigate;
+  }
+  return counts;
+}
+
 const HULL_FILE: Record<string, { velocity: number; cargo: number; capacity: number; exosystem: number }> = {
   colony: { velocity: 22, cargo: 40, capacity: 160, exosystem: 36 },
   scout: { velocity: 46, cargo: 4, capacity: 220, exosystem: 78 },
@@ -1246,6 +1310,25 @@ export function shipFile(fleet: Fleet, propulsion = 0, fuel = 0) {
     exosystem: spec.exosystem,
     capacity: spec.capacity,
   };
+}
+
+export type StatMod = { velocity: number; cargo: number; capacity: number; exosystem: number };
+
+export function shipSheet(fleet: Fleet, world: World) {
+  const file = shipFile(fleet, world.tech.Propulsion ?? 0, world.tech.Fuel ?? 0);
+  const here = fleet.eta === 0 ? world.planets.find((p) => p.body === "planet" && p.sunId === fleet.ti && p.pj === fleet.tj) : undefined;
+  const planet: StatMod = { velocity: 0, cargo: 0, capacity: 0, exosystem: 0 };
+  if (here) {
+    if (here.hue === "habitat") planet.velocity += 2;
+    if (here.hue === "mineral") planet.cargo += 4;
+    if (here.hue === "fuel") planet.capacity += 8;
+    if (here.hue === "spice") planet.exosystem += 6;
+  }
+  const extra = Math.max(0, fleet.scout + fleet.fighter + fleet.bomber + fleet.frigate + fleet.colony - 1);
+  const fitting: StatMod = { velocity: extra, cargo: 0, capacity: extra * 2, exosystem: 0 };
+  const find: StatMod = { velocity: 0, cargo: 0, capacity: 0, exosystem: 0 };
+  const base: StatMod = { velocity: file.velocity, cargo: file.cargo, capacity: file.capacity, exosystem: file.exosystem };
+  return { file, posted: here?.name ?? "", base, planet, fitting, find };
 }
 
 export function makeWorld(galaxy: string, easy = true): World {
@@ -1298,6 +1381,7 @@ export function makeWorld(galaxy: string, easy = true): World {
     planets, fleets, research: 1,
     tech: Object.fromEntries(LINES.map((line) => [line, line === "Mining" ? 1 : 0])),
     log: ["One world. One colony ship. Take the map."],
+    seen: [String(sol.id)],
     ally: "", war: [],
     rivals: rivalNames.map((name) => ({ name, points: easy ? 8 : 40, buildings: easy ? 1 : 4, ships: easy ? 0 : 5, research: 1 })),
   };
@@ -1311,6 +1395,31 @@ function rates(planets: Planet[]) {
     crystals: mine.reduce((s, p) => s + (p.hue === "spice" ? 18 : 4) * p.labs, 0),
     gases: mine.reduce((s, p) => s + (p.hue === "fuel" ? 30 : 3) * Math.max(1, p.energy / 20), 0),
   };
+}
+
+export type BookRow = { key: string; where: string; work: string; give: string; take: string };
+
+function num(n: number) {
+  const r = Math.round(n * 10) / 10;
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+}
+
+export function books(world: World): BookRow[] {
+  const rows: BookRow[] = [];
+  for (const p of world.planets) {
+    if (p.owner !== world.you || p.body !== "planet") continue;
+    const cr = p.pop / 20;
+    const min = (p.hue === "mineral" ? 40 : 8) * p.mines;
+    const cry = (p.hue === "spice" ? 18 : 4) * p.labs;
+    const gas = (p.hue === "fuel" ? 30 : 3) * Math.max(1, p.energy / 20);
+    rows.push({ key: `${p.id}-pop`, where: p.name, work: `people ${Math.round(p.pop)}`, give: `+${num(cr)} CR`, take: "—" });
+    if (p.mines > 0) rows.push({ key: `${p.id}-min`, where: p.name, work: `mines ${p.mines}`, give: `+${num(min)} MIN`, take: "—" });
+    if (p.labs > 0) rows.push({ key: `${p.id}-lab`, where: p.name, work: `labs ${p.labs}`, give: `+${num(cry)} CRY`, take: "—" });
+    if (p.yards > 0) rows.push({ key: `${p.id}-yrd`, where: p.name, work: `yards ${p.yards}`, give: "—", take: "—" });
+    if (p.ground > 0) rows.push({ key: `${p.id}-gun`, where: p.name, work: `guns ${p.ground}`, give: "—", take: "—" });
+    rows.push({ key: `${p.id}-gas`, where: p.name, work: "fuel tap", give: `+${num(gas)} GAS`, take: "—" });
+  }
+  return rows;
 }
 
 export function step(world: World): World {
@@ -1418,6 +1527,7 @@ export function glide(world: World, _day: number, dt: number): World {
     return at ? { ...p, sx: at.x, sy: at.y } : p;
   });
   let log = world.log;
+  let seen = world.seen ?? [];
   let nextPlanets = planets;
   const fleets: Fleet[] = [];
   let changed = false;
@@ -1439,10 +1549,29 @@ export function glide(world: World, _day: number, dt: number): World {
       changed = true;
     } else if (f.eta > 0) {
       f = { ...f, x: f.tx, y: f.ty, eta: 0, holdI: f.ti, holdJ: f.tj };
+      if (f.owner === world.you && f.ti >= 0 && !seen.includes(String(f.ti))) {
+        seen = [...seen, String(f.ti)];
+        log = pushLog({ ...world, log }, `charted ${sunName(f.ti)}`);
+      }
       const landed = land(f, nextPlanets, world);
       f = landed.fleet;
       nextPlanets = landed.planets;
       if (landed.note) log = pushLog({ ...world, log }, landed.note);
+      if (f.owner === world.you && f.ti >= 0) {
+        const at = bodyAt(f.ti, f.tj);
+        const hurt = f.stance === "bomb" ? 14 : f.stance === "siege" ? 22 : f.stance === "destroy" ? 8 : f.stance === "breach" ? 6 : 0;
+        if (hurt > 0) {
+          nextPlanets = nextPlanets.map((p) => {
+            if (p.sunId !== f.ti || p.pj !== f.tj) return p;
+            return { ...p, life: Math.max(0, (p.life ?? lifeOf(p.hue, p.dim)) - hurt) };
+          });
+        }
+        if (hurt > 0 || f.stance === "scan" || f.stance === "spy") {
+          const row = nextPlanets.find((p) => p.sunId === f.ti && p.pj === f.tj);
+          const life = row?.life ?? (at ? lifeOf(at.hue, at.size) : 0);
+          log = pushLog({ ...world, log }, `${f.stance} ${at?.name ?? "world"} life ${life}`);
+        }
+      }
       if (f.stance === "Patrol" && f.homeI >= 0) {
         const backI = f.homeI;
         const backJ = f.homeJ;
@@ -1469,8 +1598,8 @@ export function glide(world: World, _day: number, dt: number): World {
     }
     if (f.scout + f.fighter + f.bomber + f.frigate + f.colony > 0) fleets.push(f);
   }
-  if (!changed && nextPlanets === planets) return world;
-  return { ...world, fleets, planets: nextPlanets, log };
+  if (!changed && nextPlanets === planets && seen === (world.seen ?? [])) return world;
+  return { ...world, fleets, planets: nextPlanets, log, seen };
 }
 
 function land(fleet: Fleet, planets: Planet[], world: World) {
@@ -1506,6 +1635,48 @@ function land(fleet: Fleet, planets: Planet[], world: World) {
     };
   }
   return { fleet: { ...fleet, fighter: 0, bomber: 0, frigate: 0, scout: Math.min(1, fleet.scout) }, planets, note: `${hit.name} held` };
+}
+
+export function sight(world: World) {
+  const ids = new Set(world.seen ?? []);
+  for (const p of world.planets) {
+    if (p.owner === world.you && p.sunId >= 0) ids.add(String(p.sunId));
+  }
+  return [...ids];
+}
+
+export function chartedWorlds(world: World) {
+  const open = new Set(sight(world));
+  const rows: { i: number; j: number; name: string; kind: string; owner: string }[] = [];
+  for (const id of open) {
+    const sun = SUNS[Number(id)];
+    if (!sun) continue;
+    sun.planets.forEach((p, j) => {
+      const held = world.planets.find((row) => row.sunId === sun.id && row.pj === j && row.body === "planet");
+      if (held?.owner === world.you) return;
+      rows.push({ i: sun.id, j, name: p.name, kind: p.kind, owner: held?.owner ?? "" });
+    });
+  }
+  return rows;
+}
+
+export function scoutDark(world: World, fleetId: number) {
+  const deny = (reason: string) => ({ world: { ...world, log: pushLog(world, reason) }, ok: false });
+  const fleet = world.fleets.find((f) => f.id === fleetId);
+  if (!fleet || fleet.owner !== world.you) return deny("no ship");
+  const open = new Set(sight(world));
+  let best: { i: number; j: number; d: number } | null = null;
+  for (const sun of SUNS) {
+    if (open.has(String(sun.id)) || !sun.planets.length) continue;
+    const j = Math.max(0, sun.planets.findIndex((p) => p.hue === "habitat"));
+    const at = planetXY(sun, sun.planets[j]);
+    const d = (at.x - fleet.x) ** 2 + (at.y - fleet.y) ** 2;
+    if (!best || d < best.d) best = { i: sun.id, j, d };
+  }
+  if (!best) return deny("the map is charted");
+  const sent = sendFleet(world, fleetId, 0, 0, best.i, best.j);
+  if (!sent.ok) return sent;
+  return { ok: true, world: { ...sent.world, log: pushLog(world, "scout the dark") } };
 }
 
 export function sendFleet(world: World, fleetId: number, _gx: number, _gy: number, ti = -1, tj = -1): { world: World; ok: boolean } {

@@ -156,3 +156,26 @@ There are no separate star entities; the galaxy is a **10×8 grid of 80 quadrant
   - **Unified Cockpit**: Adds the live `Signed Feed` dock.
 - **22-Button Window Menu:** `Overview`, `Galaxy`, `Planets`, `Fleets`, `Construction`, `Production`, `Research`, `Market`, `Alliance`, `Diplomacy`, `Spying`, `Messages`, `Reports`, `Accounting`, `Comms / Signals`, `Wallet & Chain`, `SKNS / Treasury`, `STAT Lens`, `Signed Feed`, `Game Notes`, `Options`, `Help!` (plus context-opened `Planet` and `Fleet` inspectors).
 - **Bottom Resource Bar:** Live totals and `+income / -upkeep` deltas for `Credits`, `CRDT`, `Metals`, `Minerals`, `Spice`, `Oil`, `Gas`, `Energy`, and `Research`, plus `STAT` lens award, `Pop / Hulls` & world count, and `UDP` / `CON` status LEDs.
+
+---
+
+## 9. Remembered for Y10K
+
+Not in the match yet. Do not drop these.
+
+- **Economy.** Worlds earn and spend. Income and upkeep stay visible. Trade between your own worlds is part of the economy, not a separate toy.
+- **Tourism.** A living world can take visitors. Tourism is a yield on habitable worlds that have life, room, and a route.
+- **Archaeology.** A used or ruined world can be dug. Archaeology reads what was there and can return finds. It is not the same as mining.
+- **Transport routes.** Transport hulls do not wait for an order. They run a constant circuit between the worlds you hold, carrying cargo and, later, tourists. The route is visible. One ship on the circuit does not drag the war wings with it.
+- **World marks.** A world must be readable at a glance:
+  - **Yours** — solid cool ring.
+  - **Adversary** — solid warm-red ring.
+  - **Neutral** — dashed gold ring. An ally, or a holder who is not at war.
+  - **Empty** — faint gray ring. Charted, nobody lives there.
+  - **Used** — broken gray ring. Nobody holds it, but something was built or spent there.
+- **Power is the work, not a separate plant.** Harvesting, refining, converting, transforming, transporting, and extracting each generate energy. A world that only mines is still making power. A route that only carries cargo is still making power. A refinery, a converter, and a dig do the same. This is the balance. A player who is behind in ships can still stay in the match by working the chain, because the chain itself feeds the grid. A player who only fights and does not work the chain runs short. No one job is the whole of power, so an uneven start does not decide the match.
+- **Traffic is an arrival, not a ship.** Workers and transports are not orders. You place the work and the route, and they carry people and goods because the work exists, the way KeeperRL imps take the next job. Traffic is a cargo, a person, a visitor, or a find that actually lands this tick. That arrival feeds power and the yields that ride the route. A hull that only sits there is not traffic. A cut route, a full world, or nothing left to carry drops it. Past the room on a world, extra hulls queue and each one pays less.
+- **Siege, as in Civilization V.** An adversary world has a wall: its life and its guns. Bombardment brings the wall down. It does not take the world. A hull has to land and take it once the wall is low, the way a melee unit takes a city. The world shoots back. After the fall the world is in resistance and its income is cut until that resistance ends. A ranged wing never captures by itself.
+- **The books.** The catalog is the ledger. It lists the worlds you hold and the works on them — mines, labs, yards, guns, people — and the income or the consumption each one causes this tick. The net on that page is the same net as the bar. Reference plates stay under the books. They are not the books.
+- **Ship stats and the buff zone.** A hull has a base stat. Three modifiers sit on top of it, and the sheet shows each one apart from the sum. Green is the world the wing is posted on. Ochre is the other hulls and the items riding with it. Artefact is a find from a dig. A wing underway keeps its base and its fittings. The planet line goes quiet until it is posted again. Archaeology is not in the match yet, so the find column is empty until a world actually yields one.
+
