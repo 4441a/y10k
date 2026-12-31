@@ -2,13 +2,15 @@ import {
   CHARGE_SCAN_TICKS,
   WELLS,
   chargeSpoils,
-  hiddenFromAny,
+  hiddenFrom,
   horizonLost,
   inCharge,
   inHorizon,
   pathHitsHorizon,
+  shownEta,
   travelFactor,
   wellById,
+  wellReach,
   wellLook,
   zoneKeys,
   zonesAt,
@@ -421,7 +423,7 @@ function paintWorld(ctx: CanvasRenderingContext2D, x: number, y: number, r: numb
   ctx.fill();
 }
 
-export function drawGalaxy(ctx: CanvasRenderingContext2D, cam: { x: number; y: number; k: number }, w: number, h: number, seen: string[] = []) {
+export function drawGalaxy(ctx: CanvasRenderingContext2D, cam: { x: number; y: number; k: number }, w: number, h: number, seen: string[] = [], wellsSeen: number[] = []) {
   const open = new Set(seen);
   const k = cam.k;
   const pad = 2800;
@@ -476,6 +478,7 @@ export function drawGalaxy(ctx: CanvasRenderingContext2D, cam: { x: number; y: n
   for (let h = 0; h < HOLES.length; h += 1) {
     const hole = HOLES[h];
     const well = wellById(h);
+    if (!wellsSeen.includes(h)) continue;
     const sx = (hole.x - cam.x) * k + w / 2;
     const sy = (hole.y - cam.y) * k + h / 2;
     if (well) paintWellZones(ctx, sx, sy, k, well);
@@ -1143,6 +1146,7 @@ export type Fleet = {
   zones?: string[];
   horizonIn?: number[];
   scanLeft?: number;
+  chartHold?: boolean;
 };
 
 export type World = {
@@ -1162,6 +1166,7 @@ export type World = {
   tech: Record<string, number>;
   log: string[];
   seen: string[];
+  wellsSeen?: number[];
   ally: string;
   war: string[];
   rivals: { name: string; points: number; buildings: number; ships: number; research: number }[];
@@ -1613,12 +1618,20 @@ export function glide(world: World, _day: number, dt: number): World {
     if (f.eta > 0 && dist > 12) {
       const pace = travelFactor(f.x, f.y, dx, dy);
       const stepN = Math.min(42 * dt * pace, dist);
-      f = { ...f, x: f.x + (dx / dist) * stepN, y: f.y + (dy / dist) * stepN, eta: Math.max(1, Math.ceil((dist - stepN) / 40)) };
+      f = { ...f, x: f.x + (dx / dist) * stepN, y: f.y + (dy / dist) * stepN, eta: shownEta(dist, stepN, pace) };
       changed = true;
     } else if (f.eta > 0) {
       f = { ...f, x: f.tx, y: f.ty, eta: 0, holdI: f.ti, holdJ: f.tj };
-      if (f.owner === world.you && f.ti >= 0 && !seen.includes(String(f.ti))) {
+      const spoiledWatch = f.owner === world.you && inCharge(f.x, f.y) && chargeSpoils(world.tick, f.id);
+      if (f.owner === world.you && f.ti >= 0 && !seen.includes(String(f.ti)) && !spoiledWatch && !f.chartHold) {
         seen = [...seen, String(f.ti)];
+        log = pushLog({ ...world, log }, `charted ${sunName(f.ti)}`);
+      } else if (spoiledWatch && f.ti >= 0 && !seen.includes(String(f.ti))) {
+        f = { ...f, chartHold: true };
+        log = pushLog({ ...world, log }, `chart withheld at ${sunName(f.ti)}`);
+      } else if (f.chartHold && f.owner === world.you && f.ti >= 0 && !seen.includes(String(f.ti)) && !inCharge(f.x, f.y)) {
+        seen = [...seen, String(f.ti)];
+        f = { ...f, chartHold: false };
         log = pushLog({ ...world, log }, `charted ${sunName(f.ti)}`);
       }
       const landed = land(f, nextPlanets, world);
@@ -1637,7 +1650,7 @@ export function glide(world: World, _day: number, dt: number): World {
         if (hurt > 0 || f.stance === "scan" || f.stance === "spy") {
           const row = nextPlanets.find((p) => p.sunId === f.ti && p.pj === f.tj);
           const life = row?.life ?? (at ? lifeOf(at.hue, at.size) : 0);
-          if ((f.stance === "scan" || f.stance === "spy") && inCharge(f.x, f.y)) {
+          if ((f.stance === "scan" || f.stance === "spy") && spoiledWatch) {
             f = { ...f, scanLeft: CHARGE_SCAN_TICKS };
             log = pushLog({ ...world, log }, `${f.stance} spoiled by charge`);
           } else {
@@ -1668,6 +1681,12 @@ export function glide(world: World, _day: number, dt: number): World {
         f = { ...f, phase, x: parked.x + Math.cos(phase) * rad, y: parked.y + Math.sin(phase) * rad * 0.72 };
         changed = true;
       }
+      if (f.chartHold && f.owner === world.you && f.holdI >= 0 && !seen.includes(String(f.holdI)) && !(inCharge(f.x, f.y) && chargeSpoils(world.tick, f.id))) {
+        seen = [...seen, String(f.holdI)];
+        f = { ...f, chartHold: false };
+        log = pushLog({ ...world, log }, `charted ${sunName(f.holdI)}`);
+        changed = true;
+      }
     }
     const marked = markWells(f, world, log);
     f = marked.fleet;
@@ -1675,8 +1694,26 @@ export function glide(world: World, _day: number, dt: number): World {
     if (marked.lost) changed = true;
     if (f.scout + f.fighter + f.bomber + f.frigate + f.colony > 0) fleets.push(f);
   }
-  if (!changed && nextPlanets === planets && seen === (world.seen ?? [])) return world;
-  return { ...world, fleets, planets: nextPlanets, log, seen };
+  const wellsSeen = chartWells({ ...world, fleets, seen });
+  const wellsSame = wellsSeen.join(",") === (world.wellsSeen ?? []).join(",");
+  if (!changed && nextPlanets === planets && seen === (world.seen ?? []) && wellsSame) return world;
+  return { ...world, fleets, planets: nextPlanets, log, seen, wellsSeen };
+}
+
+export function chartWells(world: World) {
+  const known = new Set(world.wellsSeen ?? []);
+  const stars = new Set(world.seen ?? []);
+  for (const p of world.planets) if (p.owner === world.you && p.sunId >= 0) stars.add(String(p.sunId));
+  for (const well of WELLS) {
+    if (known.has(well.id)) continue;
+    const nearStar = [...stars].some((id) => {
+      const sun = SUNS[Number(id)];
+      return sun && Math.hypot(sun.x - well.x, sun.y - well.y) <= wellReach(well);
+    });
+    const wingThere = world.fleets.some((f) => f.owner === world.you && Math.hypot(f.x - well.x, f.y - well.y) <= wellReach(well));
+    if (nearStar || wingThere) known.add(well.id);
+  }
+  return [...known].sort((a, b) => a - b);
 }
 
 function markWells(fleet: Fleet, world: World, log: string[]) {
@@ -1700,7 +1737,9 @@ function markWells(fleet: Fleet, world: World, log: string[]) {
   }
   f = { ...f, zones: now };
   const inside = zonesAt(f.x, f.y).filter((row) => row.zones.includes("horizon")).map((row) => row.well.id);
-  const crossed = f.horizonIn ?? [];
+  // A missing horizonIn means spawn or load. Seed it and do not roll.
+  if (!f.horizonIn) return { fleet: { ...f, horizonIn: inside }, log: nextLog, lost: false };
+  const crossed = f.horizonIn;
   let lost = false;
   for (const id of inside) {
     if (crossed.includes(id)) continue;
@@ -1760,11 +1799,20 @@ function land(fleet: Fleet, planets: Planet[], world: World) {
   return { fleet: { ...fleet, fighter: 0, bomber: 0, frigate: 0, scout: Math.min(1, fleet.scout) }, planets, note: `${hit.name} held` };
 }
 
-export function watchSpoiled(world: World) {
-  const eyes = world.fleets.filter((f) => f.owner === world.you);
-  if (!eyes.length) return false;
-  if (!eyes.every((f) => inCharge(f.x, f.y))) return false;
-  return chargeSpoils(world.tick, eyes[0]?.id ?? 1);
+type Eye = { id: number; x: number; y: number };
+
+export function watchEyes(world: World): Eye[] {
+  const wings = world.fleets.filter((f) => f.owner === world.you).map((f) => ({ id: f.id, x: f.x, y: f.y }));
+  const worlds = world.planets.filter((p) => p.owner === world.you).map((p) => ({ id: 1000 + p.id, x: p.sx, y: p.sy }));
+  return [...wings, ...worlds];
+}
+
+export function eyeSpoiled(world: World, eye: Eye) {
+  return inCharge(eye.x, eye.y) && chargeSpoils(world.tick, eye.id);
+}
+
+export function clearEyes(world: World) {
+  return watchEyes(world).filter((eye) => !eyeSpoiled(world, eye));
 }
 
 export function sight(world: World) {
@@ -1772,7 +1820,8 @@ export function sight(world: World) {
   for (const p of world.planets) {
     if (p.owner === world.you && p.sunId >= 0) ids.add(String(p.sunId));
   }
-  if (!watchSpoiled(world)) return [...ids];
+  const eyes = watchEyes(world);
+  if (!eyes.length || clearEyes(world).length) return [...ids];
   const kept = new Set<string>();
   for (const p of world.planets) {
     if (p.owner === world.you && p.sunId >= 0) kept.add(String(p.sunId));
@@ -1782,11 +1831,9 @@ export function sight(world: World) {
 
 export function wingHidden(world: World, fleet: { owner: string; x: number; y: number }) {
   if (fleet.owner === world.you) return false;
-  const eyes = [
-    ...world.fleets.filter((f) => f.owner === world.you).map((f) => ({ x: f.x, y: f.y })),
-    ...world.planets.filter((p) => p.owner === world.you).map((p) => ({ x: p.sx, y: p.sy })),
-  ];
-  return hiddenFromAny(eyes, fleet.x, fleet.y);
+  const eyes = clearEyes(world);
+  if (!eyes.length) return true;
+  return eyes.every((eye) => hiddenFrom(eye.x, eye.y, fleet.x, fleet.y));
 }
 
 export function holeAt(x: number, y: number, reach: number) {
@@ -1798,7 +1845,7 @@ export function holeAt(x: number, y: number, reach: number) {
   return best ? wellById(best.id) : null;
 }
 
-export { wellById, wellLook, zonesAt };
+export { inHorizon, wellById, wellLook, zonesAt };
 
 export function chartedWorlds(world: World) {
   const open = new Set(sight(world));
@@ -1845,7 +1892,7 @@ export function sendFleet(world: World, fleetId: number, _gx: number, _gy: numbe
   if (!at || at.kind === "star" || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return deny("no planet");
   if (fleet.ti === ti && fleet.tj === tj && fleet.eta > 0) return deny("already ordered");
   if (fleet.eta === 0 && Math.hypot(at.x - fleet.x, at.y - fleet.y) < 480) return deny("already there");
-  const warned = pathHitsHorizon(fleet.x, fleet.y, at.x, at.y) || inHorizon(at.x, at.y);
+  const warned = pathHitsHorizon(fleet.x, fleet.y, at.x, at.y) || inHorizon(at.x, at.y) || inHorizon(fleet.x, fleet.y);
   const ordered = pushLog(world, `order ${at.name}`);
   return {
     ok: true,
@@ -1905,10 +1952,17 @@ export function commandFleet(
       homeJ = near.j;
     }
     if (homeI === ti && homeJ === tj) return deny("already there");
-    return patch({ ...fleet, tx: at.x, ty: at.y, ti, tj, eta: 1, stance: "Patrol", homeI, homeJ, queue: [] }, `patrol ${at.name}`);
+    const next = patch({ ...fleet, tx: at.x, ty: at.y, ti, tj, eta: 1, stance: "Patrol", homeI, homeJ, queue: [] }, `patrol ${at.name}`);
+    return warnCourse(next, fleet, at.x, at.y);
   }
-  if (fleet.eta === 0) return patch({ ...fleet, tx: at.x, ty: at.y, ti, tj, eta: 1, stance: "Waypoint" }, `waypoint ${at.name}`);
-  return patch({ ...fleet, stance: "Waypoint", queue: [...fleet.queue, { ti, tj }] }, `waypoint ${at.name}`);
+  if (fleet.eta === 0) return warnCourse(patch({ ...fleet, tx: at.x, ty: at.y, ti, tj, eta: 1, stance: "Waypoint" }, `waypoint ${at.name}`), fleet, at.x, at.y);
+  return warnCourse(patch({ ...fleet, stance: "Waypoint", queue: [...fleet.queue, { ti, tj }] }, `waypoint ${at.name}`), fleet, at.x, at.y);
+}
+
+function warnCourse(result: { world: World; ok: boolean }, fleet: Fleet, x: number, y: number) {
+  if (!result.ok) return result;
+  if (!pathHitsHorizon(fleet.x, fleet.y, x, y) && !inHorizon(x, y) && !inHorizon(fleet.x, fleet.y)) return result;
+  return { ok: true, world: { ...result.world, log: pushLog(result.world, "horizon warning: this course crosses a horizon zone") } };
 }
 
 export function raze(world: World, planetId: number, what: "mines" | "labs" | "yards" | "ground"): World {

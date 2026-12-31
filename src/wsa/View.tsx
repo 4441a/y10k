@@ -22,6 +22,8 @@ import {
   placeOf,
   scoutDark,
   shipPlate,
+  chartWells,
+  inHorizon,
   sight,
   wellById,
   wellLook,
@@ -265,7 +267,7 @@ export function View() {
     const { x: cx, y: cy, k } = cam.current;
     const wld = worldRef.current;
     const seen = sight(wld);
-    drawGalaxy(ctx, { x: cx, y: cy, k }, w, h, seen);
+    drawGalaxy(ctx, { x: cx, y: cy, k }, w, h, seen, chartWells(wld));
     const { fleetId: fid } = pick.current;
     const screen = (wx: number, wy: number) => ({ sx: (wx - cx) * k + w / 2, sy: (wy - cy) * k + h / 2 });
     const known = new Set(seen);
@@ -451,8 +453,8 @@ export function View() {
     const rect = e.currentTarget.getBoundingClientRect();
     const hx = (e.clientX - rect.left - rect.width / 2) / cam.current.k + cam.current.x;
     const hy = (e.clientY - rect.top - rect.height / 2) / cam.current.k + cam.current.y;
-    const hover = holeAt(hx, hy, Math.max(900, 28 / Math.max(cam.current.k, 0.001)));
-    setHoleHint(hover ? wellLook(hover) : null);
+    const hover = holeAt(hx, hy, 18 / Math.max(cam.current.k, 0.001));
+    setHoleHint(hover && chartWells(worldRef.current).includes(hover.id) ? wellLook(hover) : null);
     if (!pointers.current.has(e.pointerId)) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size >= 2) {
@@ -536,13 +538,6 @@ export function View() {
       setMode(null);
       return;
     }
-    const hole = holeAt(x, y, Math.max(900, 28 / Math.max(k, 0.001)));
-    if (hole) {
-      holeCam.current = { x: hole.x, y: hole.y };
-      setHoleLook(wellLook(hole));
-      setMode(null);
-      return;
-    }
     const hit = pickBody(x, y, 48 / Math.max(k, 0.001), sight(wld));
     if (hit && hit.j >= 0 && mode && pick.current.fleetId && !add) {
       give(mode, pick.current.fleetId, hit.i, hit.j);
@@ -550,6 +545,12 @@ export function View() {
       return;
     }
     if (hit && hit.j >= 0) choose({ kind: "world", i: hit.i, j: hit.j }, add);
+    if (mode) return;
+    const hole = holeAt(x, y, 18 / Math.max(k, 0.001));
+    if (hole && chartWells(wld).includes(hole.id)) {
+      holeCam.current = { x: hole.x, y: hole.y };
+      setHoleLook(wellLook(hole));
+    }
   };
 
   const mine = world.fleets.filter((f) => f.owner === world.you);
@@ -652,8 +653,8 @@ export function View() {
       setMenu({ ...spot, kind: "world", i: hit.i, j: hit.j, name: hit.code });
       return;
     }
-    const hole = holeAt(x, y, Math.max(900, 28 / Math.max(k, 0.001)));
-    if (hole) {
+    const hole = holeAt(x, y, 18 / Math.max(k, 0.001));
+    if (hole && chartWells(wld).includes(hole.id)) {
       setMenu({ ...spot, kind: "hole", id: hole.id, name: wellLook(hole) });
       return;
     }
@@ -738,7 +739,13 @@ export function View() {
         marks={marks}
         look={look}
         holeLook={holeLook}
-        onMode={setMode}
+        onMode={(next) => {
+          setMode(next);
+          const wing = worldRef.current.fleets.find((f) => f.id === fleetId);
+          if (next && wing && inHorizon(wing.x, wing.y)) {
+            apply({ ...worldRef.current, log: [`t${worldRef.current.tick} horizon warning: this wing is inside a horizon zone`, ...worldRef.current.log].slice(0, 40) });
+          }
+        }}
         onGive={(command, id) => give(command, id)}
         onAssignGroup={(slot) => {
           if (!ship) return;

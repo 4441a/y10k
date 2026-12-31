@@ -33,12 +33,17 @@ export type WellSite = {
 // Proposed default: every spinning well turns the same way.
 export const SPIN_SIGN = 1;
 
-// Proposed default: with the spin, a crossing course takes one fifth less time.
-// Against the spin, one fifth more. Fuel is not spent by the live move yet.
-export const SPIN_HELP = 0.2;
+// Proposed default: with the spin, travel time is one fifth shorter.
+// Against the spin, travel time is one fifth longer. These are time factors, not speed factors.
+// Speed is the reciprocal, so a fifth less time means speed 1 / 0.8.
+export const SPIN_TIME_WITH = 0.8;
+export const SPIN_TIME_AGAINST = 1.2;
 
-// A course counts as with or against the spin when this share of its motion is tangential.
+// Quarter-course condition: the spin applies when at least this share of the motion is tangential.
 export const SPIN_CROSSING = 0.25;
+
+// Tick compression for each player is still open. The slow band changes flight and the shown ETA only.
+// The match tick itself is not slowed here.
 
 // Proposed default from the horizon trait: 2% loss on the tick the wing crosses the zone.
 export const HORIZON_LOSS = 0.02;
@@ -172,11 +177,11 @@ function segmentHits(ax: number, ay: number, bx: number, by: number, cx: number,
   return Math.hypot(px - cx, py - cy) <= r;
 }
 
-// Hidden only inside the limited hiding radius, and only while the hole blocks the line.
+// Hidden only inside the limited hiding radius, and only while the hole blocks this observer's line.
+// An observer inside the horizon does not see through the hole.
 export function hiddenFrom(ox: number, oy: number, tx: number, ty: number) {
   for (const well of WELLS) {
     if (distTo(well, tx, ty) > well.radii.hide) continue;
-    if (distTo(well, ox, oy) <= well.radii.horizon) continue;
     if (segmentHits(ox, oy, tx, ty, well.x, well.y, well.radii.horizon)) return true;
   }
   return false;
@@ -203,14 +208,25 @@ export function spinFactor(x: number, y: number, dx: number, dy: number) {
   for (const well of WELLS) {
     if (!spins(well) || distTo(well, x, y) > well.radii.drag) continue;
     const side = spinSide(well, x, y, dx, dy);
-    if (side > 0) factor *= 1 + SPIN_HELP;
-    if (side < 0) factor *= 1 - SPIN_HELP;
+    if (side > 0) factor *= 1 / SPIN_TIME_WITH;
+    if (side < 0) factor *= 1 / SPIN_TIME_AGAINST;
   }
   return factor;
 }
 
 export function travelFactor(x: number, y: number, dx: number, dy: number) {
   return slowFactor(x, y) * spinFactor(x, y, dx, dy);
+}
+
+// Shown ETA uses the same pace as flight, so a slow band or a spin crossing changes the number.
+export function shownEta(dist: number, stepN: number, pace: number) {
+  const left = Math.max(0, dist - stepN);
+  const rate = 40 * Math.max(pace, 0.05);
+  return Math.max(1, Math.ceil(left / rate));
+}
+
+export function wellReach(well: WellSite) {
+  return Math.max(well.radii.hide, well.radii.slow, well.radii.drag, well.radii.charge, well.radii.horizon);
 }
 
 // Stable 0..1 roll. Same tick, wing, and well always give the same result.
