@@ -1,3 +1,19 @@
+import {
+  CHARGE_SCAN_TICKS,
+  WELLS,
+  chargeSpoils,
+  hiddenFromAny,
+  horizonLost,
+  inCharge,
+  inHorizon,
+  pathHitsHorizon,
+  travelFactor,
+  wellById,
+  wellLook,
+  zoneKeys,
+  zonesAt,
+} from "./wells.ts";
+
 export const GAL = 2000;
 export const SUN_GAP = 250;
 export const HOME = { i: 0, j: 0, x: 0, y: 0 };
@@ -102,12 +118,15 @@ const BAR_S = Math.sin(BAR_A);
 const buckets = new Map<string, { x: number; y: number }[]>();
 
 type Hole = { x: number; y: number; r: number; base: number; mass: number; phase: number; push: number };
-const HOLES: Hole[] = [
-  { x: 0, y: 0, r: 1, base: 1, mass: 1, phase: 0, push: 0 },
-  { x: 26000, y: 9000, r: 0.42, base: 0.42, mass: 0.42, phase: (Math.PI * 2) / 3, push: 0 },
-  { x: -18000, y: 30000, r: 0.32, base: 0.32, mass: 0.32, phase: (Math.PI * 4) / 3, push: 0 },
-  { x: 7000, y: -32000, r: 0.28, base: 0.28, mass: 0.28, phase: Math.PI / 5, push: 0 },
-];
+const HOLES: Hole[] = WELLS.map((well) => ({
+  x: well.x,
+  y: well.y,
+  r: well.mass,
+  base: well.mass,
+  mass: well.mass,
+  phase: well.phase,
+  push: 0,
+}));
 
 const R_EXT = 74000;
 const D_REF = 0.52 * R_EXT;
@@ -454,20 +473,57 @@ export function drawGalaxy(ctx: CanvasRenderingContext2D, cam: { x: number; y: n
     ctx.arc(sx, sy, inner0, 0, Math.PI * 2);
     ctx.fill();
   }
-  for (const hole of HOLES) {
-    let near = open.size === 0;
-    if (!near) {
-      for (const id of open) {
-        const sun = SUNS[Number(id)];
-        if (sun && Math.hypot(sun.x - hole.x, sun.y - hole.y) < 8000) {
-          near = true;
-          break;
-        }
-      }
-    }
-    if (!near) continue;
-    paintHole(ctx, (hole.x - cam.x) * k + w / 2, (hole.y - cam.y) * k + h / 2, Math.max(2.4, hole.r * 70 * k));
+  for (let h = 0; h < HOLES.length; h += 1) {
+    const hole = HOLES[h];
+    const well = wellById(h);
+    const sx = (hole.x - cam.x) * k + w / 2;
+    const sy = (hole.y - cam.y) * k + h / 2;
+    if (well) paintWellZones(ctx, sx, sy, k, well);
+    paintHole(ctx, sx, sy, Math.max(2.4, hole.r * 70 * k));
   }
+}
+
+function paintWellZones(ctx: CanvasRenderingContext2D, x: number, y: number, k: number, well: (typeof WELLS)[number]) {
+  const ring = (radius: number, color: string, dash: number[]) => {
+    if (radius <= 0) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(3, radius * k), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  };
+  ring(well.radii.drag, "rgba(126,176,210,0.46)", [2, 6]);
+  ring(well.radii.charge, "rgba(143,175,98,0.5)", [1, 5]);
+  ring(well.radii.slow, "rgba(224,177,90,0.44)", [4, 5]);
+  ring(well.radii.hide, "rgba(213,221,230,0.52)", []);
+  ring(well.radii.horizon, "rgba(210,74,58,0.72)", []);
+  if (well.radii.drag > 0) {
+    const r = Math.max(10, well.radii.drag * k * 0.72);
+    ctx.save();
+    ctx.strokeStyle = "rgba(126,176,210,0.7)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, -0.4, 1.1);
+    ctx.stroke();
+    const ax = x + Math.cos(1.1) * r;
+    const ay = y + Math.sin(1.1) * r;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax - 6, ay - 2);
+    ctx.lineTo(ax - 2, ay - 7);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.fillStyle = "rgba(213,221,230,0.78)";
+  ctx.font = "11px ui-monospace, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillText(well.kind === "kerrNewman" ? "KERR-NEWMAN" : well.kind === "reissnerNordstrom" ? "REISSNER-NORDSTROM" : well.kind.toUpperCase(), x, y + Math.max(16, well.radii.horizon * k + 6));
+  ctx.restore();
 }
 
 function paintHole(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
@@ -1084,6 +1140,9 @@ export type Fleet = {
   holdJ: number;
   phase: number;
   queue: { ti: number; tj: number }[];
+  zones?: string[];
+  horizonIn?: number[];
+  scanLeft?: number;
 };
 
 export type World = {
@@ -1433,6 +1492,14 @@ export function step(world: World): World {
     crystals: world.crystals + rate.crystals,
     gases: world.gases + rate.gases,
     rate,
+    fleets: world.fleets.map((fleet) => {
+      const left = fleet.scanLeft ?? 0;
+      if (left <= 0) return fleet;
+      return { ...fleet, scanLeft: left - 1 };
+    }),
+    log: world.fleets.some((fleet) => fleet.owner === world.you && fleet.scanLeft === 1)
+      ? pushLog(world, "scan stayed noise")
+      : world.log,
   };
   if (next.tick % 36 === 0) next = press(next);
   next.rivals = next.rivals.map((r) => {
@@ -1544,7 +1611,8 @@ export function glide(world: World, _day: number, dt: number): World {
     const dy = f.ty - f.y;
     const dist = Math.hypot(dx, dy);
     if (f.eta > 0 && dist > 12) {
-      const stepN = Math.min(42 * dt, dist);
+      const pace = travelFactor(f.x, f.y, dx, dy);
+      const stepN = Math.min(42 * dt * pace, dist);
       f = { ...f, x: f.x + (dx / dist) * stepN, y: f.y + (dy / dist) * stepN, eta: Math.max(1, Math.ceil((dist - stepN) / 40)) };
       changed = true;
     } else if (f.eta > 0) {
@@ -1569,7 +1637,12 @@ export function glide(world: World, _day: number, dt: number): World {
         if (hurt > 0 || f.stance === "scan" || f.stance === "spy") {
           const row = nextPlanets.find((p) => p.sunId === f.ti && p.pj === f.tj);
           const life = row?.life ?? (at ? lifeOf(at.hue, at.size) : 0);
-          log = pushLog({ ...world, log }, `${f.stance} ${at?.name ?? "world"} life ${life}`);
+          if ((f.stance === "scan" || f.stance === "spy") && inCharge(f.x, f.y)) {
+            f = { ...f, scanLeft: CHARGE_SCAN_TICKS };
+            log = pushLog({ ...world, log }, `${f.stance} spoiled by charge`);
+          } else {
+            log = pushLog({ ...world, log }, `${f.stance} ${at?.name ?? "world"} life ${life}`);
+          }
         }
       }
       if (f.stance === "Patrol" && f.homeI >= 0) {
@@ -1596,10 +1669,60 @@ export function glide(world: World, _day: number, dt: number): World {
         changed = true;
       }
     }
+    const marked = markWells(f, world, log);
+    f = marked.fleet;
+    log = marked.log;
+    if (marked.lost) changed = true;
     if (f.scout + f.fighter + f.bomber + f.frigate + f.colony > 0) fleets.push(f);
   }
   if (!changed && nextPlanets === planets && seen === (world.seen ?? [])) return world;
   return { ...world, fleets, planets: nextPlanets, log, seen };
+}
+
+function markWells(fleet: Fleet, world: World, log: string[]) {
+  let f = fleet;
+  let nextLog = log;
+  const now = zoneKeys(f.x, f.y);
+  const was = f.zones ?? [];
+  if (f.owner === world.you) {
+    for (const key of now) {
+      if (was.includes(key)) continue;
+      const [id, zone] = key.split(":");
+      const well = wellById(Number(id));
+      if (well) nextLog = pushLog({ ...world, log: nextLog }, `${f.name} entered ${zone} at ${well.place}`);
+    }
+    for (const key of was) {
+      if (now.includes(key)) continue;
+      const [id, zone] = key.split(":");
+      const well = wellById(Number(id));
+      if (well) nextLog = pushLog({ ...world, log: nextLog }, `${f.name} left ${zone} at ${well.place}`);
+    }
+  }
+  f = { ...f, zones: now };
+  const inside = zonesAt(f.x, f.y).filter((row) => row.zones.includes("horizon")).map((row) => row.well.id);
+  const crossed = f.horizonIn ?? [];
+  let lost = false;
+  for (const id of inside) {
+    if (crossed.includes(id)) continue;
+    if (horizonLost(world.tick, f.id, id)) {
+      f = loseOne(f);
+      lost = true;
+      if (f.owner === world.you) nextLog = pushLog({ ...world, log: nextLog }, `${f.name} lost a ship crossing the horizon`);
+    } else if (f.owner === world.you) {
+      nextLog = pushLog({ ...world, log: nextLog }, `${f.name} crossed the horizon and held`);
+    }
+  }
+  f = { ...f, horizonIn: inside };
+  return { fleet: f, log: nextLog, lost };
+}
+
+function loseOne(fleet: Fleet): Fleet {
+  if (fleet.scout > 0) return { ...fleet, scout: fleet.scout - 1 };
+  if (fleet.fighter > 0) return { ...fleet, fighter: fleet.fighter - 1 };
+  if (fleet.bomber > 0) return { ...fleet, bomber: fleet.bomber - 1 };
+  if (fleet.frigate > 0) return { ...fleet, frigate: fleet.frigate - 1 };
+  if (fleet.colony > 0) return { ...fleet, colony: fleet.colony - 1 };
+  return fleet;
 }
 
 function land(fleet: Fleet, planets: Planet[], world: World) {
@@ -1637,13 +1760,45 @@ function land(fleet: Fleet, planets: Planet[], world: World) {
   return { fleet: { ...fleet, fighter: 0, bomber: 0, frigate: 0, scout: Math.min(1, fleet.scout) }, planets, note: `${hit.name} held` };
 }
 
+export function watchSpoiled(world: World) {
+  const eyes = world.fleets.filter((f) => f.owner === world.you);
+  if (!eyes.length) return false;
+  if (!eyes.every((f) => inCharge(f.x, f.y))) return false;
+  return chargeSpoils(world.tick, eyes[0]?.id ?? 1);
+}
+
 export function sight(world: World) {
   const ids = new Set(world.seen ?? []);
   for (const p of world.planets) {
     if (p.owner === world.you && p.sunId >= 0) ids.add(String(p.sunId));
   }
-  return [...ids];
+  if (!watchSpoiled(world)) return [...ids];
+  const kept = new Set<string>();
+  for (const p of world.planets) {
+    if (p.owner === world.you && p.sunId >= 0) kept.add(String(p.sunId));
+  }
+  return [...kept];
 }
+
+export function wingHidden(world: World, fleet: { owner: string; x: number; y: number }) {
+  if (fleet.owner === world.you) return false;
+  const eyes = [
+    ...world.fleets.filter((f) => f.owner === world.you).map((f) => ({ x: f.x, y: f.y })),
+    ...world.planets.filter((p) => p.owner === world.you).map((p) => ({ x: p.sx, y: p.sy })),
+  ];
+  return hiddenFromAny(eyes, fleet.x, fleet.y);
+}
+
+export function holeAt(x: number, y: number, reach: number) {
+  let best: { id: number; d: number } | null = null;
+  for (const well of WELLS) {
+    const d = Math.hypot(well.x - x, well.y - y);
+    if (d <= reach && (!best || d < best.d)) best = { id: well.id, d };
+  }
+  return best ? wellById(best.id) : null;
+}
+
+export { wellById, wellLook, zonesAt };
 
 export function chartedWorlds(world: World) {
   const open = new Set(sight(world));
@@ -1690,12 +1845,14 @@ export function sendFleet(world: World, fleetId: number, _gx: number, _gy: numbe
   if (!at || at.kind === "star" || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return deny("no planet");
   if (fleet.ti === ti && fleet.tj === tj && fleet.eta > 0) return deny("already ordered");
   if (fleet.eta === 0 && Math.hypot(at.x - fleet.x, at.y - fleet.y) < 480) return deny("already there");
+  const warned = pathHitsHorizon(fleet.x, fleet.y, at.x, at.y) || inHorizon(at.x, at.y);
+  const ordered = pushLog(world, `order ${at.name}`);
   return {
     ok: true,
     world: {
       ...world,
       fleets: world.fleets.map((f) => (f.id === fleet.id ? { ...f, tx: at.x, ty: at.y, ti, tj, eta: 1 } : f)),
-      log: pushLog(world, `order ${at.name}`),
+      log: warned ? pushLog({ ...world, log: ordered }, "horizon warning: this course crosses a horizon zone") : ordered,
     },
   };
 }

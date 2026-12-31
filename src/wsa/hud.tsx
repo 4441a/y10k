@@ -76,6 +76,7 @@ export function Hud({
   onLookAt,
   marks,
   look,
+  holeLook,
   onMode,
   onGive,
   onAssignGroup,
@@ -104,6 +105,7 @@ export function Hud({
   onLookAt: (mark: Mark) => void;
   marks: Mark[];
   look: Mark | null;
+  holeLook?: string | null;
   onMode: (mode: "move" | "patrol" | "waypoint" | null) => void;
   onGive: (command: Order, id: number) => void;
   onAssignGroup: (slot: number) => void;
@@ -464,8 +466,8 @@ export function Hud({
         <Hit className="hud-tab hud-look" onClick={() => setSideOpen(true)}>LOOK</Hit>
       )}
       <footer className="hud-status">
-        <span>{look?.kind === "world" ? (bodyAt(look.i, look.j)?.name ?? "WORLD").toUpperCase() : look?.kind === "wing" ? (world.fleets.find((f) => f.id === look.id) ? shipPlate(world.fleets.find((f) => f.id === look.id)!).title.toUpperCase() : "WING") : "NOTHING"}</span>
-        <span>{ship ? `${shipPlate(ship).code} · ${ship.eta > 0 ? ship.stance.toUpperCase() : "HOLDING"}` : "NO WING"}</span>
+        <span>{holeLook ? holeLook.toUpperCase() : look?.kind === "world" ? (bodyAt(look.i, look.j)?.name ?? "WORLD").toUpperCase() : look?.kind === "wing" ? (world.fleets.find((f) => f.id === look.id) ? shipPlate(world.fleets.find((f) => f.id === look.id)!).title.toUpperCase() : "WING") : "NOTHING"}</span>
+        <span>{ship ? `${shipPlate(ship).code} · ${ship.eta > 0 ? `${ship.stance.toUpperCase()} · ETA ${ship.eta}` : "HOLDING"}` : "NO WING"}</span>
         {mode ? <span>{mode.toUpperCase()} ARMED</span> : null}
         {note ? <span className={bad ? "is-bad" : ""}>{note.toUpperCase()}</span> : null}
       </footer>
