@@ -1,3 +1,5 @@
+import type { EmissionState } from "./emission.ts";
+
 export const GAL = 2000;
 export const SUN_GAP = 250;
 export const HOME = { i: 0, j: 0, x: 0, y: 0 };
@@ -1084,6 +1086,7 @@ export type Fleet = {
   holdJ: number;
   phase: number;
   queue: { ti: number; tj: number }[];
+  emission?: EmissionState; // missing means beacon on, emcon off, no components
 };
 
 export type World = {
