@@ -20,11 +20,12 @@ Ionut decided:
 1. **Live** means a persistent galaxy with other commanders. The match is shared and server-backed. A single-player browser match is not the release.
 2. **Launch design** is the full whitepaper §§1–8, with §9 as remembered additions.
 3. **Launch map** is the drifting star field, not the 10×8 quadrant grid. Where §§1–8 assume the grid, adapt the rule to the star field and flag the adaptation.
-4. **Sensing is not listening.** The Listening Post / Array is not radar. It only captures subspace traffic. Linguistics gates how much of that traffic is read. Charting comes from sensors: Orbital Satellite and Orbital Station envelopes, hull sensor stats, and the Sensors & Radar skill. A built sensor dish charts neighboring stars within its envelope on its own, before any message is read. Deep Space Cartography still gates the full map overview.
+4. **Sensing is not listening.** Sensors & Radar stays in the Technical pillar. Charting comes from sensors: Orbital Satellite and Orbital Station envelopes, hull sensor stats, and Sensors & Radar. A built sensor dish charts neighboring stars within its envelope on its own, before any message is read. Deep Space Cartography still gates the full map overview. Linguistics, the Listening Array, and the 7-layer ladder intercept and read traffic. The Array also hears drive echoes, like primary radar: a fully silent wing can still be located by position, though not identified. The Array does not chart stars.
 5. **File and Pack are not commands.** Remove them from the command bar. Replace them with the whitepaper stances Passive / Normal / Aggressive, wired into combat when fleet orders become one rule. Formations go to the after-launch list.
 6. **GitHub `main` is the only source of truth.** Workspace changes count only once merged via reviewed PR.
+7. **Clock, galaxy, and war, from `main`'s README.** 1 tick = 1 hour in release, and 1 second in development. The galaxy is persistent and holds about 100 players. Wars must be declared; skilled undeclared harassment remains possible.
 
-Still open, and listed again at the end: tick lengths, tick real time, siege rules, and wallet / signed chain. PR #1 and PR #2 are reviewed below; whether to merge or close them is a recommendation, not a landed change.
+Still open, and listed again at the end: tick lengths for builds, keels, and research; siege rules; and wallet / signed chain. PR #1 and PR #2 are reviewed below; whether to merge or close them is a recommendation, not a landed change.
 
 ---
 
@@ -40,7 +41,7 @@ These §§1–8 rules assume the quadrant grid. They stay in launch, rewritten o
 | Deep Space Cartography unlocks the full Galaxy Map and Minimap | The same gate opens the full star field and the minimap overview. Sensor dishes still chart their own neighborhood before that gate. |
 | Sensor coverage and fleet visibility by sector | Coverage follows star position, world orbit, fleet post, hull sensor stats, Sensors & Radar, and built Orbital Satellite / Orbital Station dishes. |
 | Trade hubs open a regional order book | A region is a neighborhood of nearby stars, not a quadrant. The neighborhood radius is still open. |
-| Listening posts capture subspace traffic by sector | A Listening Post / Array only captures traffic on the star field. It does not chart stars. Linguistics decides how much of a captured message is readable. |
+| Listening posts capture subspace traffic by sector | A Listening Post / Array captures traffic on the star field and hears drive echoes. A silent wing can be located by position and not identified. The Array does not chart stars. Linguistics decides how much of a captured message is readable. |
 | Campaign creation and AI placement by quadrant | Seat commanders and AI empires on stars in the live field. |
 
 The live ten visual kinds (scoria, littoral, pelagic, …) are not the whitepaper five strategic kinds. Binding those two lists is launch work and is flagged in the milestones below. Do not drop either list.
@@ -218,6 +219,20 @@ Seed opening rates from `rates()`. Refresh the bar as soon as a work changes inc
 
 **Done when:** a new match and a newly raised mine show the same income on the bar and on BOOKS, before and after a tick.
 
+### Stealth briefs B1–B7, placed in this order
+
+These briefs are specified in `docs/stealth/BUILD_BRIEFS.md` once that docs PR lands. They do not replace the milestones above.
+
+- **B1** emission profiles and emission state: after milestones 1–3, before detection. No UI.
+- **B2** listening points and detection: after B1. The Array hears traffic and drive echoes.
+- **B3** contacts, filter, and tracks: after B2.
+- **B4** ladder and classification: after B3. A drive-echo contact can be located and still unidentified.
+- **B5** incidents and attribution: after B4.
+- **B6** contact plot, incident log, and codex: after B3–B5.
+- **B7** server views: after B3–B5 and milestones 5–6. Until those land, B7 ships the pure view function and tests only.
+
+Sensing charting stays on milestone 15 and is not a Listening Array effect.
+
 ### 4. Turn accounts on and clear the auth advisory
 
 Enable sign-in for a persistent commander. Upgrade or otherwise clear the critical `better-auth` advisory before accounts ship. Add the auth routes the workspace contract requires. Do not invent a second identity system.
@@ -286,9 +301,9 @@ Replace the 15 live lines with the three pillars. Keep Sensors & Radar on the Te
 
 ### 15. Port fog, sensors, and cartography onto stars
 
-Apply the four visibility states to stars and worlds. Charting comes from sensors only: Orbital Satellite and Orbital Station envelopes, hull sensor stats, and Sensors & Radar. A built sensor dish charts neighboring stars inside its envelope on its own, before any message is read. Deep Space Cartography still gates the full map and minimap overview. A Listening Post / Array does not chart.
+Apply the four visibility states to stars and worlds. Charting comes from sensors only: Orbital Satellite and Orbital Station envelopes, hull sensor stats, and Sensors & Radar in the Technical pillar. A built sensor dish charts neighboring stars inside its envelope on its own, before any message is read. Deep Space Cartography still gates the full map and minimap overview. A Listening Post / Array does not chart. It may hear a drive echo and locate a silent wing without identifying it; that contact is not a charted star.
 
-**Done when:** a new commander starts blind on their home star; a scout, hull sensor, or built dish can raise a neighboring star without reading a message; a listening post alone charts nothing; the full field stays shut until cartography.
+**Done when:** a new commander starts blind on their home star; a scout, hull sensor, or built dish can raise a neighboring star without reading a message; a listening post alone charts nothing; a silent wing heard only as a drive echo is located and not identified; the full field stays shut until cartography.
 
 ### 16. Port movement, stances, and colonize orders
 
@@ -322,9 +337,9 @@ Each AI empire builds, marshals, flies, and refreshes market orders on the tick.
 
 ### 21. Port signals, linguistics, and diplomacy
 
-A Listening Post / Array captures subspace traffic and does not chart stars. Linguistics opens headers, then bodies. Diplomacy opens contact, treaties, pacts, and alliances.
+A Listening Post / Array captures subspace traffic and hears drive echoes. It does not chart stars. Linguistics opens headers, then bodies. A drive echo can locate a silent wing and does not identify it. Diplomacy opens contact, treaties, pacts, and alliances. The stealth briefs B2–B6 land with this milestone, after B1.
 
-**Done when:** an unread intercept is ciphertext; training the chain reveals the next layer; raising a listening post does not chart a neighboring star; a pact can be offered only after the matching skill.
+**Done when:** an unread intercept is ciphertext; training the chain reveals the next layer; raising a listening post does not chart a neighboring star; a silent wing heard only as a drive echo is located and not identified; a pact can be offered only after the matching skill.
 
 ### 22. Port the command shell that §§1–8 name
 
@@ -377,9 +392,8 @@ All-caps planet names are a display choice and do not block the star field or mu
 ## Open questions for Ionut
 
 1. What are the tick lengths for builds, keels, and research? Whitepaper tables list 1–4 build ticks. Confirm those numbers, or name others.
-2. What is one tick in real time for the persistent galaxy? The live client currently pays a tick after about 60 seconds at 1x.
-3. Is §9 siege (bombard, then land, then resistance) the launch capture rule, or does the live power-vs-defense capture stay?
-4. Do the `secp256k1` wallet and signed action chain belong in this release, beside commander accounts?
-5. Whitepaper homeworld is Meridian; the live home is Sol. Keep Sol?
-6. What star-field radius is a trade “region”?
-7. Do you accept the close recommendations for PR #1 and PR #2?
+2. Is §9 siege (bombard, then land, then resistance) the launch capture rule, or does the live power-vs-defense capture stay?
+3. Do the `secp256k1` wallet and signed action chain belong in this release, beside commander accounts?
+4. Whitepaper homeworld is Meridian; the live home is Sol. Keep Sol?
+5. What star-field radius is a trade “region”?
+6. Do you accept the close recommendations for PR #1 and PR #2?
