@@ -237,10 +237,11 @@ Visibility is earned in layers:
 | Homeworld sensors | The local neighborhood around worlds you hold |
 | Active scouts | A moving sensor envelope that paints what the scout passes |
 | Listening Array *(proposed working name)* | Subspace traffic in range; captured traffic also lifts fog enough to know someone is out there |
-| **Sensors & Radar** *(Linguistics)* | Wider capture range around every Array |
+| **Sensors & Radar** *(Technical)* | Wider antenna range and sharper sensitivity on every Array |
+| **Signal Interception** *(Technical)* | How much of the traffic in range the Array actually catches |
 | **Deep Space Cartography** | The full Galaxy Map and the minimap overview |
 
-Until Deep Space Cartography is researched, the galaxy map is a privilege, not a birthright. You command from local sensors, scout reports, captured traffic, and whatever the shroud has already given back. Sensing and the Array sit in the Linguistics pillar; see [section 6.2](#62-linguistics-pillar--xenolinguistics-sensing-and-layered-cryptography) and [section 7](#7-cryptography-linguistics-and-partial-understanding-comms).
+Until Deep Space Cartography is researched, the galaxy map is a privilege, not a birthright. You command from local sensors, scout reports, captured traffic, and whatever the shroud has already given back. Hardware decides what is heard and from where. Linguistics decides what that traffic means. See [section 6.1](#61-technical-pillar), [section 6.2](#62-linguistics-pillar--xenolinguistics-crew-and-layered-cryptography), and [section 7](#7-cryptography-linguistics-and-partial-understanding-comms).
 
 ### 5.3 Visibility states
 
@@ -310,13 +311,22 @@ The live match in this repository still opens as a local campaign: one homeworld
 
 ## 6. Three-pillar skill system
 
-Research is how a commander grows. Skills sit in three pillars. Technical skill wins the board. Linguistics hears, decrypts, and translates. Diplomacy turns contact into durable arrangements. Radar and sensing now belong to Linguistics, with the Listening Array as their building.
+Research is how a commander grows. Skills sit in three pillars. Technical skill wins the board and holds the listening hardware. Linguistics staffs that hardware, decrypts, and translates. Diplomacy turns contact into durable arrangements. Sensing stays in Technical, separate from listening. Elements of the Listening Array sit in both pillars: the station in Technical, the crew in Linguistics.
 
 The live match currently trains a fifteen-line table drawn from classic WSA research: Construction, Environment, Population, Energy, Mining, Waves, Fuel, Propulsion, Production, Laser, Rockets, Shield, Armour, Spying, Counterspy. Each study costs credits that rise with the current level. The three-pillar tree below is the intended full system, and it already appears in the catalog as reference.
 
 ### 6.1 Technical pillar
 
-Technical skills build, move, fight, and hide.
+Technical skills build, move, sense, fight, and hide. Sensing stays in Technical, separate from listening.
+
+Technical holds the station hardware:
+
+- The **Listening Array** building on a held world
+- Its antenna field, which is range
+- Receivers and direction finders as upgradable components
+- Its power draw
+
+**Sensors & Radar** sets range and sensitivity. **Signal Interception** sets how much traffic is caught. **Counter-Spying** detects taps on your own lines. Hardware decides what is heard and from where. Drive echoes give position only, never meaning.
 
 | Skill | What it changes for the commander |
 | :--- | :--- |
@@ -326,32 +336,34 @@ Technical skills build, move, fight, and hide.
 | **Propulsion** | Faster fleets and a shorter arrival time |
 | **Fuel** | Longer range and cheaper jumps |
 | **Production** | Faster yards and more efficient factories |
-| **Deep Space Cartography** | Unlocks the full galaxy map and minimap; needs Sensors & Radar from Linguistics |
+| **Sensors & Radar** | Range and sensitivity of the Listening Array and its antenna field |
+| **Signal Interception** | How much traffic in range the Array actually catches |
+| **Deep Space Cartography** | Unlocks the full galaxy map and minimap; needs Sensors & Radar |
 | **Weapons & Defense** | The combat family: beam damage, missile payloads, screens that absorb fire, hull plating |
 | **Spying** | Covert scans of foreign worlds |
-| **Counter-Spying** | Detects and spoils hostile probes |
+| **Counter-Spying** | Detects taps on your own lines, and spoils hostile probes |
 | **Entropy Detection & Measurement** | Reveals a surveyed world’s Entropy Index |
 | **Entropy Harvesting** | Draws bonus fuel and energy from entropy; enables the Entropy Tap |
 
-In the Aether Relay reference tree, Weapons & Defense is split into Laser, Rockets, Shield, and Armour. Sensing skills that once sat in Technical now sit in Linguistics. The player-facing technical family is: build faster, fly farther, hit harder, hide better, chart the map, and eventually read and tap a world’s entropy.
+In the Aether Relay reference tree, Weapons & Defense is split into Laser, Rockets, Shield, and Armour. The player-facing technical family is: build faster, fly farther, hear farther, catch more traffic, hit harder, hide better, chart the map, and eventually read and tap a world’s entropy.
 
-### 6.2 Linguistics pillar — xenolinguistics, sensing, and layered cryptography
+### 6.2 Linguistics pillar — xenolinguistics, crew, and layered cryptography
 
-Radar / sensing tech and its building now belong to the **Linguistics** pillar, not Technical. Linguistics covers **xenolinguistics** and **layered cryptography**.
+Linguistics holds the crew: listeners who staff each Array and gain experience. Linguistics covers **xenolinguistics** and **layered cryptography**. Sensing hardware stays in Technical.
 
-The building is a device where signals are **captured, sorted, decrypted, decoded, interpreted, and understood or confirmed**. The proposed working name is **Listening Array**. The owner did not name it; that name is a proposed default.
+The Array is still the device where signals are **captured, sorted, decrypted, decoded, interpreted, and understood or confirmed**. Capture and direction belong to the station. Meaning belongs to the crew. The proposed working name is **Listening Array**. The owner did not name it; that name is a proposed default.
 
 | Skill | What it changes for the commander |
 | :--- | :--- |
-| **Sensors & Radar** | Wider capture range for the Listening Array; moved here from Technical |
-| **Signal Interception** | The Array catches more subspace traffic; moved here from Technical |
 | **Signal Parsing** | Noise separates from structured traffic |
 | **Header Extraction** | Sender direction, time, size, and type become readable while the body stays sealed |
-| **Cipher Analysis** | The Array can attack a sender's encoding layer |
+| **Cipher Analysis** | The crew can attack a sender's encoding layer |
 | **Frequency Decryption** | Revealed fragments begin to look like words |
 | **Xenolinguistics** | An alien or bot lexicon maps onto operational language |
 | **Semantic Reconstruction** | Clauses and conditions rebuild into literal meaning |
 | **Deep Cryptanalysis** | The highest reading of intercepted comms, including name confirmation |
+
+A veteran crew learns players' **fists** — sending habits — even through scramblers, and drives attribution from **Unknown** to **Suspected**, **Probable**, and **Confirmed**.
 
 Linguistics level is also the reading ladder in [section 7](#7-cryptography-linguistics-and-partial-understanding-comms): there are **7 layers / levels**. You do not jump from ciphertext to a briefing. You earn each layer, wait two ticks for a pass, and refine what is still hidden.
 
@@ -375,26 +387,28 @@ A commander can intercept a message with Linguistics and still fail to understan
 
 ## 7. Cryptography, linguistics, and partial-understanding comms
 
-Signals from other players can be decrypted depending on the level of cryptographic encoding they used. There are **7 layers / levels**. Linguistics is the reading skill. The Listening Array is the building that does the work. Diplomacy still decides whether a readable letter is fully meant.
+Signals from other players can be decrypted depending on the level of cryptographic encoding they used. There are **7 layers / levels**. Technical holds the Listening Array hardware. Linguistics holds the crew that reads what the Array catches. Diplomacy still decides whether a readable letter is fully meant.
 
 Owner rules in this section are marked as such. Anything inferred beyond those rules is marked **proposed default**, so the owner can tune it.
 
-### 7.1 The Listening Array
+### 7.1 The Listening Array — hardware and crew
 
 **Proposed default — working name: Listening Array.** The owner did not name the building.
 
-The Array replaces radar. Its range is how far you capture traffic. Captured traffic also lifts fog: you learn that someone is out there before you see them.
+The Array is the station on a held world. Its antenna field is how far you hear. Sensors & Radar sets range and sensitivity. Signal Interception sets how much traffic is caught. Receivers and direction finders are upgradable components. The station draws power. Captured traffic also lifts fog: you learn that someone is out there before you see them. Drive echoes give position only.
 
-**Proposed default — upgrades.** Upgrades extend range and add parallel decryption slots, so more than one sealed signal can be worked in the same two-tick window.
+**Proposed default — upgrades.** Hardware upgrades extend range, add receivers, and add parallel decryption slots, so more than one sealed signal can be worked in the same two-tick window. Crew experience sits on the Linguistics side of the same Array.
 
-A captured signal moves through six stages the commander can watch:
+The commander watches this flow:
 
-1. **Capture.** The Array picks up a transmission within range.
-2. **Sort.** It is tagged by origin direction, type (fleet order, trade, diplomatic letter, broadcast), and the sender's encoding layer, without revealing content.
-3. **Decrypt.** The cipher layer is attacked. This is the two-tick pass.
-4. **Decode.** Revealed fragments become words in the sender's language. Xenolinguistics matters here for bot and alien empires.
-5. **Interpret.** Linguistics gives the literal meaning. The Diplomacy pillar adds intent and tone. Low Diplomacy still leaves clauses ambiguous.
-6. **Understood / Confirmed.** The message is filed as read. Hashed names can be confirmed when a real name is later discovered.
+1. **Hear.** The Array picks up a transmission within range.
+2. **Cross bearings.** Two Arrays, or one Array and an Echo Buoy, give a fix. A single bearing is a direction, not a place.
+3. **Filter-room rule.** Two agreeing reports are required before the contact is treated as real.
+4. **Decrypt.** The crew attacks the cipher. This is the two-tick pass. Effective reading is crew skill minus the target's scrambler.
+5. **Classify.** The signal is tagged by type: fleet order, trade, diplomatic letter, broadcast, or drive echo.
+6. **Attribute and log.** The crew names the sender as Unknown, Suspected, Probable, or Confirmed, and the incident is logged.
+
+Inside decryption, the older six reading stages still apply: capture, sort, decrypt, decode, interpret, and understood or confirmed. Linguistics gives the literal meaning. Diplomacy adds intent and tone. Low Diplomacy still leaves clauses ambiguous.
 
 ### 7.2 Sender side — encoding layer
 
@@ -409,7 +423,9 @@ The sender chooses how hard the letter is to read. The reader pays in Linguistic
 
 ### 7.3 Reader side — effective level
 
-**Proposed default.** Your effective reading level on a message equals your Linguistics level, minus one for every layer the sender sealed above your level.
+Effective reading on a pass is **crew skill minus the target's scrambler**.
+
+**Proposed default — how that subtraction is counted.** Your effective reading level on a message equals your Linguistics level, minus one for every scrambler layer the sender sealed above your level.
 
 - You are level 6 and the letter is sealed at layer 7, so you read it at level 5.
 - You are level 3 against layer 7, so you get nothing past headers.
@@ -466,12 +482,20 @@ This is why the two pillars stay separate. A cryptographer can hand you a transc
 **Proposed default.**
 
 - Captured traffic can reveal fleet movements and trade before you have the galaxy map.
-- Spying and Counter-Spying can raise or lower a sender's effective layer.
+- Counter-Spying detects taps on your own lines. Spying can still spoil or expose a rival's traffic.
 - Bot empires from Prepopulation send traffic too, so a newcomer's archive is not empty.
 
-### 7.9 Live match today
+### 7.9 Precedents
 
-The catalog describes Comms, Messages, Diplomacy, and the Linguistics chain. The live match does not yet intercept traffic, run two-tick decryption passes, or redact mail. Those desks are staged. The Listening Array and the 7-level ladder are planned work; see [section 15](#15-phased-roadmap--stages-1-through-5).
+The split between station hardware and listening crew follows two historical services.
+
+**WWII Y-service.** British Y-stations kept antenna fields, receivers, and HF/DF direction finders. Wren operators copied traffic and learned enemy operators' fists, the sending habits that stayed recognisable even when the text itself was cipher. Direction finding gave a position. The meaning of the groups was a separate job. Sources: Bletchley Park, [Y Station interception](https://www.bletchleypark.org.uk/about-y-stations/work-at-the-y-stations/y-stations-interception/) and [Y Station direction finding](https://www.bletchleypark.org.uk/about-y-stations/work-at-the-y-stations/y-stations-direction-finding/); BBC People's War, [The Listeners: WRNS Listening Posts](https://www.bbc.com/history/ww2peopleswar/stories/03/a2059003.shtml).
+
+**SOSUS.** The Sound Surveillance System laid hydrophone arrays on the ocean floor and ran the cables to shore stations. Analysts at those stations read the traces, classified contacts, and logged them. The hydrophones heard. The analysts decided what the sound was. Sources: U.S. Naval Institute, [66 Years of Undersea Surveillance](https://www.usni.org/magazines/naval-history/2021/february/66-years-undersea-surveillance); Naval Submarine League, [Remembering SOSUS, Part II](https://archive.navalsubleague.org/2007/remembering-the-sound-surveillance-system-sosus-part-ii).
+
+### 7.10 Live match today
+
+The catalog describes Comms, Messages, Diplomacy, and the Linguistics chain. The live match does not yet intercept traffic, run two-tick decryption passes, or redact mail. Those desks are staged. The Listening Array hardware, the listening crew, and the 7-level ladder are planned work; see [section 15](#15-phased-roadmap--stages-1-through-5).
 
 ---
 
@@ -815,7 +839,7 @@ These appear as reference rows or whitepaper notes. They do not yet change the l
 
 - Deep Space Cartography as a map gate
 - Hourly galaxy cadence: 1 tick = 1 real hour
-- Listening Array, sensing under Linguistics, ciphertext, headers, and the 7-level decryption ladder
+- Listening Array hardware in Technical, listening crew in Linguistics, ciphertext, headers, and the 7-level decryption ladder
 - The Linguistics versus Diplomacy split on incoming mail
 - The three-pillar skill tree as the live research desk
 - Station strata and the two-of-three planet limit
@@ -861,7 +885,7 @@ Until the empire design is fully wired, two languages coexist:
 | Worlds | Scoria, littoral, pelagic, and the rest of the orbital chain | Habitable, desert arid, desert tundra, oceanic, storm |
 | Works | Mines, labs, yards, ground | Twenty-three strata-bound structures |
 | Hulls | Five live keels | Eleven units |
-| Research | Fifteen classic lines | Three pillars; sensing and layered cryptography sit in Linguistics |
+| Research | Fifteen classic lines | Three pillars; Array hardware sits in Technical, crew and layered cryptography sit in Linguistics |
 | Stocks | Credits, minerals, crystals, gas | Credits/CRDT, metals, minerals, spice, oil, gas, population, power, research, energy |
 | Map | Blind start; stars light when a wing arrives | Four fog states, then a cartography gate |
 
@@ -903,7 +927,7 @@ Construction, Research, and Accounting stop mixing two economies.
 
 **Status: started. The blind opening is live. The rest is still staged.**
 
-v1.00 already hides every star you have not reached. A wing charts a star by arriving there. What is still ahead: the four visibility states, the Listening Array, sensing under Linguistics, the 7-level decryption ladder with two-tick passes, and the Deep Space Cartography gate on the full map. Give worlds their strategic kinds, two-of-three strata, power bar, fuels, and later entropy. Life is already a number on a charted world; spending it is only partly in the match. Train the three pillars. Let intercepted traffic open from headers through the seven reading levels. Let Diplomacy decide whether a message is only literal or fully meant. Bind the galaxy clock to 1 tick = 1 real hour.
+v1.00 already hides every star you have not reached. A wing charts a star by arriving there. What is still ahead: the four visibility states, the Listening Array hardware in Technical, the listening crew in Linguistics, the 7-level decryption ladder with two-tick passes, and the Deep Space Cartography gate on the full map. Give worlds their strategic kinds, two-of-three strata, power bar, fuels, and later entropy. Life is already a number on a charted world; spending it is only partly in the match. Train the three pillars. Let intercepted traffic open from headers through the seven reading levels. Let Diplomacy decide whether a message is only literal or fully meant. Bind the galaxy clock to 1 tick = 1 real hour.
 
 This is the stage where Y10K becomes the Supreme Commander control center rather than a colony-and-fleet match with a catalog beside it.
 
@@ -933,7 +957,7 @@ These laws keep the game coherent as it grows.
 
 1. **The player is a commander.** The camera, the desks, and the orders all serve planetary empire, not single-ship piloting.
 2. **The galaxy is earned.** Sight, names, mail, and maps arrive through sensors, scouts, intercepts, and cartography. The one-time Prepopulation view at the portal is the seating exception; after takeover, fog returns.
-3. **Language is a skill.** Ciphertext, headers, literal text, and diplomatic meaning are different unlocks. Sensing and the Listening Array belong to Linguistics. A decryption pass takes two hourly ticks.
+3. **Language is a skill.** Ciphertext, headers, literal text, and diplomatic meaning are different unlocks. The Listening Array hardware sits in Technical. The crew that reads it sits in Linguistics. A decryption pass takes two hourly ticks.
 4. **Worlds specialize.** Strata limits, fuel ratios, and ship-versus-fleet rules make geography a decision.
 5. **Power and entropy are readable.** Potency versus consumption is a bar. Life and entropy are a later science.
 6. **Books stay honest.** Income, upkeep, and net belong on a ledger the commander can open.
