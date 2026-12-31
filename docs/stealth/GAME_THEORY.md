@@ -1,4 +1,4 @@
-<!-- updated by Nhodianamv (2026-12-31): two clocks, owner's answers of 31 Dec, offline automation failures, and Ultra source-risk note -->
+<!-- updated by Nhodianamv (2026-12-31): per-player tick phase, visible absence, ship orders, ship-loss traits, and conquest -->
 # Y10K: Game theory of stealth, hide-and-seek, and interruption
 
 **Status: design only.** This file adds no gameplay code. Every number that is not one of the owner's binding decisions is a **proposed default**. The owner decides what becomes a rule.
@@ -23,7 +23,7 @@ Companion files in this folder, on the intelligence-design branch:
 
 - **Grounded** means the claim is a published game, a documented historical practice, or a binding Y10K rule, with a link.
 - **Speculative** means a play prediction. The game-theory root is real. The claim that Y10K players will invent this habit is a proposal.
-- **Proposed default** marks a number, a tick cost, or a standing-order rule that builders may implement and the owner may change.
+- **Proposed default** marks a number, a tick cost, or a ship-order rule that builders may implement and the owner may change.
 - A **conflict** is flagged. It is not resolved here, unless the owner has already ruled.
 
 Three words from game theory, in plain language, used throughout:
@@ -56,6 +56,17 @@ Three words from game theory, in plain language, used throughout:
 - Black holes hide what is behind them, inside a limited hiding radius. A hole gives no ambush bonus beyond that blocked line of sight.
 - If a commander acts on a freshly read letter in a way no open source can explain, that raises source risk. The exact rule still needs the research note in section 3.8.
 - A maneuver is available whenever the ship or the world carries the equipment it needs. There is no separate launch list that unlocks maneuvers.
+
+**Owner's rulings of 31 December 2026, 21:33, now treated as decided in this file:**
+
+- Ticks do not fire for everyone at the top of the hour. Each player's tick comes every 60 minutes from that player's own offset. Each player is given one of 100 equally likely offsets.
+- Time changes near a black hole. The owner said time is compressed there. Whether a nearby ship's ticks come slower or faster is still open. Section 3.3 proposes slower ticks, because real clocks run slow near a strong gravitational field.
+- Other players can see that a commander is offline.
+- Ships use unit orders in the manner of Command & Conquer: Red Alert. The owner named patrol, guard, waypoint, free flight, and follow. Section 3.4 records what Red Alert actually had, and marks the extra orders as proposed.
+- A colony ship works like the Mobile Construction Vehicle in Red Alert: it travels to a destination, it is not a group, and it is defenceless unless guarded. A second-tier colony ship exists for mass transport and repopulation.
+- There are no acts of treason. Ships and crews cannot be bribed or defect. A crew is lost only when its world is captured.
+- Some skill traits, when put on a ship, carry a chance of 0.20% to 2% that the ship is lost at a certain tick. Section 3.10 proposes the traits.
+- Conquest follows the three choices of Rome: Total War, written for a planet. Raze is decided. Occupy and the population-moving choice are proposed in section 4.3. If the planet is not razed, the former owner keeps a better than 50% chance to recover it by a mass transport campaign. An unmanaged conquest can rebel.
 
 ---
 
@@ -195,7 +206,7 @@ Hide-and-seek is the family the owner named. Several of the games are hide-and-s
 
 **Stable outcome.** There are two stable one-sided outcomes: one holds, the other yields. There is also a risky mixture in which each sometimes holds, and sometimes both hold and the crash happens. Schelling's account of brinkmanship is the deliberate creation of a shared risk that neither side fully controls, so that the other finds the risk intolerable and yields ([Nobel lecture](https://www.nobelprize.org/prizes/economic-sciences/2005/schelling/lecture/); [Nobel committee background](https://www.nobelprize.org/uploads/2018/06/advanced-economicsciences2005.pdf)).
 
-**Y10K.** Two fleets closing on the same world, a declared war that neither side wants to fight in full, and a harassment spiral that can tip into a declaration are chicken. Wars must be declared, so the brink is often the hour before a declaration: both sides mass, both sides listen, and the one who declares accepts the legal fight. A player who can make their own standing orders commit them — intercept if fired upon — has moved the risk partly out of their own hands, which is Schelling's point.
+**Y10K.** Two fleets closing on the same world, a declared war that neither side wants to fight in full, and a harassment spiral that can tip into a declaration are chicken. Wars must be declared, so the brink is often the hour before a declaration: both sides mass, both sides listen, and the one who declares accepts the legal fight. A player who can make a guard order commit them — a wing that will move toward a threat — has moved the risk partly out of their own hands, which is Schelling's point.
 
 ### 1.12 The security dilemma
 
@@ -235,7 +246,7 @@ These are proposed play patterns. The formal roots are the games above. The clai
 | **Ghost fleet** | A commander with no fleet in that lane | A rival deciding where to mass | Send false traffic, false beacons, and decoy plots that agree with each other | Demand two agreeing reports from independent listeners, and a scout | Bluff; Fortitude |
 | **Silent sector** | A player who stops expected traffic | A neighbour | Cut chatter and roll-calls | Treat the missing check-in as evidence | Inspection; MH370 lesson in the codex |
 | **Rendezvous** | Two allies who want to meet unseen | A rival who wants to catch the meeting | Meet behind cover, on a cold drift | Watch the lanes that lead to likely meeting stars | Search, with the hider wanting to be found by a friend. Alpern and Gal treat rendezvous as the twin of search ([Springer](https://link.springer.com/book/10.1007/b100809)) |
-| **Offline ambush** | A player who is away | A raider | Leave standing orders and an unattended watch, knowing the watch can fail | Strike in the hours the owner is absent, and hope the unattended watch misses | Inspection; interruption, section 3 |
+| **Offline ambush** | A player who is away, and whose absence is visible | A raider | Leave ship orders and an unattended watch, knowing the watch can fail | Strike in the hours the owner is absent, and hope the unattended watch misses | Inspection; interruption, section 3 |
 | **Baited lane** | A defender | A greedy seeker | Show a weak circuit or a flickering beacon | Decide whether the bait is worth the escort it will draw | Bluff; chicken |
 
 The hide-and-seek the owner asked about is therefore not one game. It is a family. Players will invent the variants that the map, the two clocks, and the Array make cheap. The design job is to keep each variant answerable: a hider should be able to hide, and a seeker who spends a live scan, a second report, and a ship order for the next tick should be able to find.
@@ -256,15 +267,15 @@ A pair of players can play the games in section 1. A galaxy of about 100 players
 
 **Lever.** Stealth already costs speed, fuel, slots, or a leak (`CONCEPT.md`). Keep that trade. A drive echo still locates a silent wing. Long-wave listening, if accepted, sees stealth only in part. Neither side gets a final answer.
 
-### 2.2 Crew poaching and defection markets
+### 2.2 Crew loss only when the world falls
 
-**What it is.** A veteran crew knows fists and ladder ceilings. A rival who takes an Array world, or who turns a listener, buys that memory (`INT_FUTURES.md` section 3.10). With 100 players, crews become a prize, and players will try to hire, ransom, or spoil them.
+**What it is.** A veteran crew knows fists and ladder ceilings. The owner ruled that there is no treason: a ship or a crew cannot be bribed, and cannot defect. A crew is lost only when its world is captured. The captor then learns what that station could read, as `INT_FUTURES.md` section 3.10 already describes.
 
-**Encourage.** The leak as a real consequence of losing a listening world, so Array worlds are worth defending.
+**Encourage.** Defence of Array worlds, because the crew and its memory go with the world.
 
-**Dampen.** A market that lets one player buy another's whole archive, or that makes crew theft the dominant strategy.
+**Dampen.** Any market in crews, and any rule that lets a listener change sides for credits.
 
-**Lever.** The leak is the crew's skill and memory, not the victim's whole archive. Reseal and retraining close the leak after a proposed wait. Hidden crew sheets never reach another client. **Speculative:** players may offer credits for a defecting listener. If the owner wants that, it should be slow, visible as an incident, and deniable only while attribution is low.
+**Lever.** Capture of the world is the only way a crew changes hands. Reseal and retraining still close a leak after a proposed wait. Hidden crew sheets never reach another client. The old defection market is withdrawn.
 
 ### 2.3 Decoy inflation
 
@@ -318,13 +329,13 @@ A pair of players can play the games in section 1. A galaxy of about 100 players
 
 ### 2.8 Griefing players who are offline
 
-**What it is.** Hour ticks and real lives mean every player is away for many ticks. A raider who strikes only in those hours turns absence into a loss the owner cannot answer.
+**What it is.** The owner ruled that other players can see when a commander is offline. A raider can therefore choose the hours the owner is away, and strike a watch that may fail.
 
-**Encourage.** Standing orders for ships, an unattended watch the owner chose to leave running, and a return report the owner can read.
+**Encourage.** Ship orders that keep working while the owner is away, an unattended watch the owner chose to leave running, and a return report the owner can read. Seeing the absence is fair warning to neighbours as well: they can escort a friend who is away.
 
-**Dampen.** Unlimited undeclared harassment against a player who has been away for days. Also dampen an unattended watch that never fails, because then absence would cost nothing.
+**Dampen.** Unlimited undeclared harassment against a commander whose absence is public. Also dampen an unattended watch that never fails, because then a visible absence would cost nothing.
 
-**Lever.** The owner ruled that an unattended listen or scan can fail. Section 3.6 proposes the failure reasons. The offline harassment cap is still open: `INT_FUTURES.md` proposes 1 undeclared incident per 24 ticks against a player absent more than 24 ticks. Declared war is a separate case. See section 3.7.
+**Lever.** Absence is visible. The unattended watch can still fail, for the reasons in section 3.6. The offline harassment cap is still open: `INT_FUTURES.md` proposes 1 undeclared incident per 24 ticks against a player absent more than 24 ticks. Declared war is a separate case. See section 3.7.
 
 ### 2.9 Information as a tradable good
 
@@ -354,7 +365,7 @@ A pair of players can play the games in section 1. A galaxy of about 100 players
 
 Two clocks now share the match. Ships and constructs — movement, ship and fleet building, construction of buildings and stations, digs, circuits, and sieges — resolve on the tick, one real hour in release. Listening, probing, scanning, filming, and sensing run live, in seconds to minutes, and only while the commander is logged in. A scan is started by the commander and finishes after a wait. Interruption is how another player cuts across an action before it finishes, in order to attack, to defend, or to dissimulate.
 
-A live contact can arrive at any moment while a commander is online. That contact does not move a ship by itself. The commander, or a standing order, turns the contact into a ship order. The ship order waits and executes when the next tick resolves.
+A live contact can arrive at any moment while a commander is online. That contact does not move a ship by itself. The commander, or a ship order already given, turns the contact into a move. The move waits and executes when that commander's own tick resolves. There is no single moment when the whole galaxy ticks together.
 
 ### 3.1 Precedents
 
@@ -384,46 +395,70 @@ A ship or construct action is in progress from the tick it is accepted until the
 | **Listen, probe, scan, film, sense** | Live, while logged in | The moment the commander starts it | After a wait of seconds to minutes. Proposed default: a short scan finishes in under a few minutes | Jam the watch, spoof it, or act before the wait ends. The commander may stop the scan |
 | **Decryption pass** | **Conflict** | The earlier rule starts a pass and finishes it 2 ticks later | The live-clock rule may instead finish a decode after a live wait | Jam or spoil the read. Until the owner decides, builders must not shorten the 2-tick wait on their own |
 
-### 3.3 How a live contact feeds the next tick
+### 3.3 Each player's own tick, and how a live contact feeds it
 
-**Decided.** Listening is not a step inside the tick. The old question of whether listening should resolve before or after movement is answered by the two-clock rule: listening happens live, and the tick resolves ships and constructs.
+**Decided.** Listening is not a step inside the tick. Ticks do not fire for everyone at the top of the hour. Each player's tick comes every 60 minutes from that player's own offset. Each player is given one of 100 equally likely offsets. In release, those offsets are 36 seconds apart across the hour. In development, the same offsets shrink with the 1-second tick.
 
-**Proposed default for the tick itself.** Ship and construct orders accepted during the open hour are sealed when the tick closes. The server then resolves the tick in a fixed order, the same for every player:
+**Decided, with the direction still open.** Time changes near a black hole. The owner said time is compressed there. Real clocks run slower closer to a black hole than farther away, because the hole's gravity curves spacetime ([NASA Science](https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/)). A NASA visualization notes that an astronaut who flew close to a black hole and returned would be younger than colleagues who stayed far away ([NASA, 2024](https://science.nasa.gov/universe/black-holes/supermassive-black-holes/new-nasa-black-hole-visualization-takes-viewers-beyond-the-brink/)). **Proposed, not decided:** a ship deep near a hole gets fewer ticks per real hour. Its builds, its travel, and its answers lag. A wing parked near a hole ages slowly, and a rival who stays outside the slow zone acts more often. Whether the game should instead make those ticks come faster is an open question.
 
-1. **Standing orders fire** if their trigger became true from a live contact, or from the previous tick: overwatch, intercept-on-contact, scatter, go dark, decoy launch.
-2. **Movement.** Wings in flight advance. Arrivals land.
-3. **Interruption.** Ambushes, intercepts, raids, and relief fights resolve against wings and worlds that are now in contact.
-4. **Slow work advances.** Builds, digs, and sieges count their tick. A decryption pass counts its tick only while the owner still keeps decoding on the tick clock.
-5. **Logs.** Incidents, missed arrivals, and the return report are written.
-6. **Views.** Each player receives only their own view.
+**Proposed default for one player's tick.** Orders accepted since that player's last tick are sealed when that player's tick comes. The server then resolves only that player's ships and constructs, in a fixed order:
 
-A commander who is logged in may start a scan at any moment in the hour. When the scan finishes, the contact appears on that commander's view. The commander may then issue a ship order. That order does not move the wing in the same live moment. It waits, and it executes when the next tick resolves, unless the hour has already sealed, in which case it waits for the tick after that.
+1. **Ship orders continue** if they are still in force: patrol, guard, waypoint, free flight, follow, and any proposed order the owner keeps. Go dark and decoy launch, if ordered, apply here.
+2. **Movement.** That player's wings in flight advance. Arrivals land.
+3. **Encounters.** If this tick puts one of that player's ships in the same place as another player's ship, the encounter resolves under the rule below.
+4. **Slow work advances.** That player's builds, digs, and sieges count their tick. A decryption pass counts its tick only while the owner still keeps decoding on the tick clock.
+5. **Logs and views.** The return report is written. Each player still receives only their own view.
 
-A commander who is away does not receive live contacts on a screen they are not watching. An unattended watch may still run, and it may fail. See section 3.6.
+A commander who is logged in may start a scan at any moment. When the scan finishes, the contact appears. A ship order given because of that contact waits for that commander's own next tick.
 
-### 3.4 Reaction windows and standing orders
+**How two phases meet.** Player A seals a move at A's tick. The target belongs to player B, whose tick comes later. A's ship does not arrive in B's world at A's tick if the flight still has ticks left. When A's ship arrives, the arrival is resolved at A's tick. B's ships do not get a free move at A's tick. B's answer waits for B's own tick.
+
+**Proposed fair rule for an encounter between different phases.** The encounter resolves at the first tick, of either owner, that finds the two ships in the same place. Both ships fight with the orders already sealed. The ship whose tick has not yet come does not move again until its own tick. Neither side gets a second action inside the other's hour. A ship that is following, guarding, or patrolling uses the order it already had. It does not invent a new order because the other player's tick just fired.
+
+**Game-theory consequences.** Players will watch when a rival's fleets jump, and learn that rival's phase. A phase is intelligence worth hiding. The stable habit is to vary departure times, so a rival cannot read the offset from one jump. A player who knows a rival's phase can time an attack to land just after the rival's tick, so the rival cannot answer until the rival's next tick. That is a timing game on top of hide-and-seek. Diplomacy is the contrast: in that game every player writes orders in secret, and the orders are revealed and resolved together ([Hasbro rules](https://www.hasbro.com/common/instruct/diplomacy.pdf)). Y10K does not resolve everyone together. The player who knows the other's hour has a window the other player does not.
+
+A commander who is away does not receive live contacts on a screen they are not watching. Other players can see that the commander is offline. An unattended watch may still run, and it may fail. See section 3.6.
+
+### 3.4 Ship orders, and the one-tick answer
 
 A reaction window is the time a ship has to answer what the commander has just learned.
 
-**Decided.** The reaction window is 1 tick. It applies to ship responses. The contact itself arrives live.
+**Decided.** The reaction window is 1 tick. It applies to ship responses. The contact itself arrives live. Because each player has their own tick, that 1 tick is the ship's own next tick, not a galaxy-wide hour.
 
-**Proposed default.**
+**Decided.** Ships use unit orders in the manner of Command & Conquer: Red Alert. The owner named patrol, guard, waypoint, free flight, and follow.
 
-- A single unconfirmed report opens no automatic fight. The commander may set a standing order to watch, not to fire.
-- A contact formed from two agreeing reports opens a reaction window of 1 tick. The ship order that answers it executes on the next tick.
-- A commander who is away does not lose the window. Their standing orders use it, if the unattended watch actually delivered the contact.
+What Red Alert actually had, from the manual ([Red Alert manual](https://static.wikia.nocookie.net/cnc_gamepedia_en/images/4/46/Red_Alert_-_English.pdf/revision/latest?cb=20190403044813)):
 
-Standing orders, proposed. Which of these belong at launch is still open.
+- A selected unit moves to a clicked place, or attacks a clicked target.
+- **Stop** (S) stops moving, firing, or mining.
+- **Guard** (G) makes units aggressive. They move toward threats that come near, until moved or given another order.
+- **Scatter** (X) moves units once in a random direction, and they keep any attack order.
+- **Escort**, also called follow in the manual: selected units follow another unit wherever it goes. Units without weapons do not escort.
+- **Formation** (F) keeps a saved team in order, at the speed of the slowest unit.
+- **Deploy** turns the Mobile Construction Vehicle into a Construction Yard, if the ground around it is clear. The MCV has no weapon.
+- Teams can be saved and recalled.
 
-| Standing order | Trigger | What it does | What it leaks |
+The manual does not name a player order called patrol, free flight, or attack-move. Westwood's own Red Alert questions file says waypoints are set with the Q key, are not drawn on the map, and may number up to 10 per unit or group ([Westwood Red Alert questions, version 1.9](http://ftp.idtech.space/westwood/redalert/info/RAFAQ19.TXT)). A later player archive says that Q waypointing was never completely implemented ([Red Alert Archive hotkeys](http://ra.afraid.org/html/ra/hotkeys.html)). This file treats a waypoint queue as a real Red Alert intention, and treats a looping patrol as a proposed Y10K order.
+
+| Order | Status | Across ticks | While the player is offline |
 | :--- | :--- | :--- | :--- |
-| **Overwatch** | A live contact enters a named lane | Hold position and keep the watch. Do not chase | Little, if the wing stays cold |
-| **Intercept on contact** | A confirmed hostile or undeclared intruder on a named lane | Queue a move to the contact's estimated position, to execute on the next tick | Drive loudness on the intercept burn |
-| **Scatter** | The wing is fired upon, or a siege begins on its world | Break formation and leave on preset headings, on the next tick | Several drive echoes instead of one |
-| **Go dark** | A contact is classified as a listener, or the wing is detected | Beacon off, cold running | A re-light later; a possible flicker |
-| **Decoy launch** | The wing is detected, or a raid is inbound | Drop decoys. The decoys last 2 ticks, then their motion gives them away | Decoy motion, after those 2 ticks |
+| **Patrol** | Named by the owner. Proposed as a looping waypoint route, because Red Alert had no player patrol button. | Each of the owner's ticks, the wing flies the next leg and engages what its stance allows. | Continues on the owner's ticks. |
+| **Guard** | Named by the owner. Matches Red Alert Guard. | Holds, and on the owner's tick moves toward a confirmed threat in range. | Continues, if the watch or the local sensors delivered the threat. |
+| **Waypoint** | Named by the owner. Red Alert allowed a queue of waypoints. | Each tick, the wing flies toward the next point. | Continues. |
+| **Free flight** | Named by the owner. Not a Red Alert order. Proposed: pick an angle and fly, with no destination world. | Each tick, the wing advances on that heading until stopped or given a new order. | Continues. |
+| **Follow** | Named by the owner. Matches Red Alert escort. | Each tick, the wing closes on the followed ship. | Continues while the followed ship still exists. |
+| **Stop** | Proposed. Red Alert had it. | The wing holds at the next tick. | Holds. |
+| **Attack-move** | Proposed. Not a named Red Alert order. Guard is the closest real order. | Flies toward a place and engages on the way. | Continues. |
+| **Guard area** | Proposed. Present in Red Alert mission scripts, not as the ordinary Guard key. | Holds a named area and intercepts on the owner's tick. | Continues. |
+| **Scatter** | Proposed. Red Alert had it. | On the owner's tick, hulls break apart once. | Fires only if the order was left in force. |
+| **Deploy** | Proposed, for the colony ship. Red Alert deploy turns an MCV into a yard. | The colony ship founds or unpacks at the destination, if the place is legal. | Does not deploy unless the order was already given. |
+| **Waypoint loop** | Proposed. A waypoint queue that repeats. | Same as waypoint, then returns to the first point. | Continues. |
 
-Standing orders are how an absent commander still answers with ships. They are also how a present commander commits, in Schelling's sense: a wing that will intercept if fired upon has made the reply less of a free choice. A standing order cannot invent a contact the watch never delivered.
+**Go dark** and **decoy launch** stay equipment actions from the stealth docs. They are not Red Alert orders. Go dark needs a Cold Plug, a Beacon Damper, or the beacon switched off. Decoy launch needs a Window Dispenser. Decoys last 2 ticks, then their motion gives them away.
+
+**Colony ship. Decided.** It works like the Red Alert MCV. It can only travel to a destination. It is not a group. It is defenceless unless a guard is following or posted with it. The MCV in Red Alert has no weapon and must be deployed to become a yard ([Red Alert manual](https://static.wikia.nocookie.net/cnc_gamepedia_en/images/4/46/Red_Alert_-_English.pdf/revision/latest?cb=20190403044813)). A second-tier colony ship exists for mass transport and repopulation. Its rules are proposed in section 4.3.
+
+A ship order cannot invent a contact the watch never delivered. An absent commander still plays through the orders already given.
 
 ### 3.5 What the interrupted player sees, and when
 
@@ -434,7 +469,7 @@ The interrupted player sees only their own view.
 - **If the commander was away,** the report waits. It includes what an unattended watch actually caught, and it says when a watch failed. It does not invent a contact the failed watch never filed.
 - **A late warning** is marked late. If a live contact finished at one time and the ship answer resolved on a later tick, the report says both. The Pearl Harbor lesson is that a warning delivered after the blow is a different fact from a warning that never existed.
 
-The interrupter does not get a notice that names the victim's standing orders. They see the result their own side can observe: a fight, a scatter of drive echoes, a decoy cloud.
+The interrupter does not get a notice that names the victim's ship orders. They see the result their own side can observe: a fight, a scatter of drive echoes, a decoy cloud.
 
 ### 3.6 Why an unattended watch can fail
 
@@ -449,7 +484,7 @@ The reasons below are **proposed for the owner to pick**. Each has a real preced
 | **Jamming or scrambling** | Noise or a scrambler covers the channel the unattended watch was set to hear. | RAF 80 Wing jammed the German Knickebein beams so crews could not hold the lane ([RAF Air Historical Branch](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-thematic-studies/signals-vol-vii-radio-counter-measures/)). | 20 in 100 if a rival is jamming that lane; otherwise 0 | Counter-Spying; a second Array on another bearing; a crew that can still take a bearing on the noise |
 | **Crew without supervision misfiles or misses a fist** | The unattended crew copies the traffic into the wrong contact, or fails to recognise a sender it already knows. | Y-station operators learned individual fists, and that recognition was a trained habit, not a machine stamp ([GCHQ](https://www.gchq.gov.uk/information/branston-mere)). A captured crew showed how much of the watch lived in the people (`CODEX.md` entry 53). | 15 in 100 | Crew experience; a supervisor rule that holds a doubtful fist for the owner's return |
 | **Automated filter tuned wrongly** | The filter drops a real contact, or floods the plot with false ones. | Automatic radar plotting aids can swap tracks and lose targets in clutter, and the standard requires the user to be told how clutter causes those errors ([IMO A.823(19)](https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/AssemblyDocuments/A.823%2819%29.pdf)). UK guidance warns against over-reliance on the automatic plot ([MGN 379](https://www.gov.uk/government/publications/mgn-379-mf-amendment-1-use-of-electronic-navigational-aids/mgn-379-mf-amendment-1-use-of-electronic-navigational-aids)). | 10 in 100 | Better Sensors & Radar; a filter the commander set while logged in; a second Array to confirm |
-| **Spoofing aimed at the automatic watch** | A false beacon or false track is accepted because no person is checking it against a second sense. | CISA warns that positioning signals can be blocked or replaced, and that systems built to trust the signal fail when it is corrupted ([CISA](https://www.cisa.gov/resources-tools/resources/understanding-vulnerabilities-pnt-fact-sheet)). | 15 in 100 if a rival is spoofing; otherwise 0 | A second Array; Counter-Spying; requiring two agreeing reports before a standing order fires |
+| **Spoofing aimed at the automatic watch** | A false beacon or false track is accepted because no person is checking it against a second sense. | CISA warns that positioning signals can be blocked or replaced, and that systems built to trust the signal fail when it is corrupted ([CISA](https://www.cisa.gov/resources-tools/resources/understanding-vulnerabilities-pnt-fact-sheet)). | 15 in 100 if a rival is spoofing; otherwise 0 | A second Array; Counter-Spying; requiring two agreeing reports before a guard order moves the wing |
 | **Coverage gap** | The station's watch has a blind sector, or the drifting field opens a gap the unattended watch does not close. | Ship radar installations are required to keep blind sectors small, because a blocked arc is a real hole in the watch ([IMO SN.1/Circ.271](https://wwwcdn.imo.org/localresources/en/OurWork/Safety/Documents/IMO%20Documents%20related%20to/SN.1-Circ.271.pdf)). | 10 in 100 | A second Array covering the gap; an Echo Buoy |
 
 **Proposed default for combining them.** Roll the failures that apply. Power loss and a missed watch are always possible. Jamming and spoofing apply only when a rival is actually doing them. The first failure that lands ends that watch-hour: the contact is missed, misfiled, or falsely confirmed, and the return report says the watch failed, without naming a hidden rival unless the commander's own rules would have shown that rival anyway.
@@ -461,8 +496,9 @@ A commander who is logged in and watching does not take these unattended rolls. 
 **Proposed default, with the offline cap still open.**
 
 - A commander who is away may leave an unattended watch. The watch can fail, for the reasons in section 3.6.
-- Standing orders for ships keep the 1-tick reaction window, but only when the watch actually delivered the contact.
-- The README still lists offline protection as open. The proposed cap remains 1 undeclared incident per 24 ticks against a player absent more than 24 ticks. Declared war stays a separate case.
+- Other players can see that the commander is offline. That ruling is decided.
+- Ship orders keep the 1-tick reaction window, measured on that commander's own tick, and only when the watch actually delivered the contact.
+- The offline harassment cap is still open. The proposed cap remains 1 undeclared incident per 24 ticks against a player absent more than 24 ticks. Declared war stays a separate case.
 - A commander who returns can read the report, including failed watches, before issuing a new order.
 - Hidden information still never reaches another player's client.
 
@@ -488,7 +524,26 @@ Until the owner picks, builders should implement candidate 1 and leave a comment
 
 **Dissimulating interruption.** The interrupter cuts an action in order to spoil the other player's picture: launch decoys as a scan finishes, go dark when a watch starts, swap a beacon, or flood false traffic while a rival is classifying. Precedent: radio deception before Pearl Harbor, and Fortitude. The aim is a wrong decision, not a wrecked hull.
 
-A live scan and a tick can hold all three. A defender can go dark, launch decoys, and queue an intercept, if the standing orders and the wings allow it. Blotto still applies: the wings spent on the dissimulation are not also sitting on the siege.
+A live scan and a tick can hold all three. A defender can go dark, launch decoys, and order a guard or a follow, if the wings allow it. Blotto still applies: the wings spent on the dissimulation are not also sitting on the siege.
+
+---
+
+### 3.10 Ship-loss traits
+
+**Decided.** There is no treason. Instead, some skill traits, when put on a ship, carry a chance of 0.20% to 2% that the ship is lost at a certain tick. The owner's example: after the ship gathers a certain type of information, it carries that chance for n ticks.
+
+The traits below are **proposed**. The owner picks which to keep, and picks n. Each chance sits inside 0.20% to 2%. The roll is taken on the ship's own tick while the trait is active. The owner sees the trait on the ship sheet, and sees the loss on the return report. A loss is not a defection. The ship is gone.
+
+| Trait | Trigger | Proposed chance | Proposed duration | What lowers it | What the owner sees | Precedent |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Hunted after a deep listen** | The ship gathered deep-listening intelligence | 1.0% | 6 ticks | Go dark; a guard; leave the lane | A hunted mark, and the ticks left | Acting on a decrypt without cover taught the enemy the source was compromised ([Hinsley](https://www.usafa.edu/app/uploads/Harmon31.pdf)). |
+| **Ferret flash** | A ferret probe lit its emitter | 1.5% | 3 ticks | Do not light the probe; go dark after | An emitter mark | A radar that transmits can be found. Knickebein beams were jammed once they were understood ([RAF](https://www.raf.mod.uk/what-we-do/our-history/air-historical-branch/second-world-war-thematic-studies/signals-vol-vii-radio-counter-measures/)). |
+| **Horizon zone** | The ship went past a black hole's horizon zone | 2.0% | The tick of the crossing | Stay outside the zone | A horizon warning before the order is sealed | Nothing that passes the event horizon can escape ([NASA Chandra](https://chandra.harvard.edu/blackhole/)). |
+| **Overworked crew** | The ship has been under continuous orders with no rest tick | 0.4% | While the overwork lasts | A rest tick; a second crew | A fatigue mark | Fatigued watchstanders contributed to the loss of situational awareness on USS Fitzgerald ([NTSB](https://www.ntsb.gov/investigations/AccidentReports/Reports/MAR2002.pdf)). |
+| **Prototype fit** | The ship carries prototype equipment | 0.8% | 8 ticks after the fit | Time; a proven refit | A prototype mark | The first X-43A flight was lost after control-system modelling failed ([NASA](https://www.nasa.gov/news-release/nasa-dryden-flight-research-center-news-room-news-releases-nasa-mishap-board-identifies-cause-of-x-43a-failure/)). |
+| **Captured artefact** | The ship carried a captured artefact | 1.2% | 10 ticks | Hand the artefact to a world; escort the ship | A cargo mark | A captured set is itself a prize, and the holder becomes a target. Bruneval was a raid to seize radar equipment (`CODEX.md` entry 04). |
+| **Blinded watch** | The ship transmitted while its own warning receiver was in use | 0.6% | 2 ticks | Do not transmit on that watch | A blinded-receiver mark | HMS Sheffield's warning receiver was blanked by the ship's own satellite transmission ([National Archives, DEFE 25/555](https://discovery.nationalarchives.gov.uk/details/r/C16517022)). |
+| **Unescorted colony run** | A colony ship flew with no guard | 0.5% | Each tick of the unescorted flight | A follow order on a guard | An unguarded mark | The Red Alert MCV has no weapon and is a favourite target ([Red Alert manual](https://static.wikia.nocookie.net/cnc_gamepedia_en/images/4/46/Red_Alert_-_English.pdf/revision/latest?cb=20190403044813)). |
 
 ---
 
@@ -511,7 +566,7 @@ Maneuvers are the plays. Each one is an attack, a defence, or a dissimulation, a
 | Bait and bleed | Attack | A circuit, or a beacon the rival can see | Several ticks | The bait is cheaper than the force it draws | Refuse the bait; strike the baiter |
 | Radio deception | Dissimulation | A Listening Array or a world transmitter | 1 tick | Traffic that no arrival matches | Bookkeeping of expected arrivals |
 | Header mask | Dissimulation | A Linguistics seal, and an Array to send it | Seal cost | Collective or empty headers | Traffic volume and bearings, not names |
-| Crew turning | Attack, dissimulation | Access to a listener crew, or a taken Array world | Several ticks | A crew whose reads suddenly serve another | Counter-Spying; reseal; replace the crew |
+| Taken crew | Attack | Capture of the Array world | The capture itself | The station goes quiet, then reads for the captor | Defend the Array world; reseal after a fall |
 | Counter-battery on a listener | Attack | A strike wing; the target is an Array building | Travel ticks | The Array goes quiet | Move the Array; keep a second listener |
 | Ferret | Attack, search | Ferret Probe on a hull | 1 tick | The probe itself is heard | Stay silent; do not answer the probe |
 | Go dark | Defence, dissimulation | Cold Plug, Beacon Damper, or beacon off | Set at once; the wing answers on the next tick | A missing beacon; a drive echo may remain | Drive-echo watch; roll-call |
@@ -555,7 +610,7 @@ Maneuvers are the plays. Each one is an attack, a defence, or a dissimulation, a
 
 **Header mask.** Equipment: a Linguistics seal high enough to bury the addressee. Tick cost: none beyond the seal. Tells: headers that name everyone and no one. Counters: count volume and take bearings; do not rely on FROM and TO. Precedent: collective call signs in November 1941 (`CODEX.md` entry 13).
 
-**Crew turning.** Equipment: a way to reach a listener, or an Array world that has fallen. Tick cost: several ticks. Proposed. Tells: a crew whose later reads serve another player; an incident of compromise. Counters: Counter-Spying, reseal, replace the crew. Precedent: a captured or turned signals crew leaks what the station could read (`INT_FUTURES.md` section 3.10; `CODEX.md` entry 53).
+**Taken crew.** Equipment: a force that can capture the Array world. Tick cost: the capture. **Decided:** there is no treason. A crew cannot be bribed or turned while its world still stands. It is lost only when the world is captured. Tells: the station goes quiet, then its later reads serve the captor. Counters: defend the Array world; reseal after a fall. Precedent: a captured signals crew leaks what the station could read (`INT_FUTURES.md` section 3.10; `CODEX.md` entry 53).
 
 **Counter-battery on a listener.** Equipment: a located Array, and a wing that can reach it. Tick cost: travel time. Tells: the strike wing's drives; then the Array goes quiet. Counters: a second listener; move the Array; do not let one station be the only watch. Precedent: Bruneval seized a radar to learn it (`CODEX.md` entry 11). The strike itself is a raid on the sensor.
 
@@ -563,7 +618,7 @@ Maneuvers are the plays. Each one is an attack, a defence, or a dissimulation, a
 
 **Go dark.** Equipment: beacon off, Cold Plug, or both. Tick cost: none to set. Tells: a missing beacon; a drive echo may still locate the wing; a re-light later. Counters: watch drive echoes; keep the roll-call. Precedent: radio silence, and a transponder switched off (`CONCEPT.md`).
 
-**Scatter.** Equipment: a wing that can split, or several wings in one place. Tick cost: 0 to 1. Tells: several drive echoes leaving one point. Counters: read accents and follow the hull that matters. Precedent: dispersal under attack, so one blow does not take the whole force. **Speculative** as a named Y10K order; the standing order in section 3.4 is the proposal.
+**Scatter.** Equipment: a wing that can split, or several wings in one place. Tick cost: 0 to 1, on the owner's own tick. Tells: several drive echoes leaving one point. Counters: read accents and follow the hull that matters. Precedent: Red Alert Scatter moves units once in a random direction so they can dodge a threat ([Red Alert manual](https://static.wikia.nocookie.net/cnc_gamepedia_en/images/4/46/Red_Alert_-_English.pdf/revision/latest?cb=20190403044813)). Scatter is a proposed ship order in section 3.4.
 
 **Intercept.** Equipment: a war wing that can reach the estimated position. The track itself comes from a live contact, or from an unattended watch that did not fail. Tick cost: travel ticks. The order executes on the tick. Tells: the intercept burn. Counters: break the track; decoy it. Precedent: escorts turned toward an HF/DF bearing ([Canada.ca](https://www.canada.ca/en/navy/services/history/naval-service-1910-2010/battle-atlantic-1939-1945.html)).
 
@@ -595,37 +650,63 @@ Maneuvers are the plays. Each one is an attack, a defence, or a dissimulation, a
 
 ---
 
+### 4.3 Conquest of a world
+
+**Decided.** Conquest follows the three choices of Rome: Total War. After a settlement falls, that game offers occupy, enslave, or exterminate ([Rome: Total War manual](https://cdn.akamai.steamstatic.com/steam/apps/4760/manuals/manual_en.pdf)). Occupy leaves the population in place, and the people may resent the conqueror. Enslave ships people to the conqueror's other settlements. Exterminate cuts the population at once, and income falls until the population grows again.
+
+**Decided, raze.** The space version of exterminate is to raze the planet. Population drops by 20% to 50%. There are fewer workers and less traffic. No revolt is possible.
+
+**Proposed, occupy.** The population stays. The buildings stay. The people may resent the new owner. The world keeps its workers, and it stays open to recovery.
+
+**Proposed, move the population.** The space version of enslave. A share of the population is carried to the conqueror's other worlds on the second-tier colony ship. The taken world is thinner, and less likely to rebel. The receiving worlds gain workers. Rome did this by shipping people to settlements that had a governor.
+
+**Decided, recovery.** If the planet is not razed, the former owner keeps a better than 50% chance to recover it, by repopulating it through mass transport campaigns on the second-tier colony ship. That ship is not the first colony ship. The first colony ship founds or unpacks a world, like an MCV. The second-tier ship carries people in bulk.
+
+**Decided, unmanaged conquest.** If the planet is not conquered correctly and managed soon, the remaining population rebels against the conqueror's population. The world enters a contested draw for n ticks, and both sides fight for it. The value of n is open.
+
+**Proposed, ships stationed on the world.**
+
+- After a raze, ships of the former owner on that world are destroyed or forced off on their owner's next tick. The conqueror's ships may stay.
+- After an occupy, ships of the former owner are held, not destroyed. If the world is recovered, those ships return to the former owner.
+- After a population move, ships of the former owner are held in the same way. The second-tier ships that carry people away are the conqueror's, and they can be intercepted on the lane.
+
+**Game theory.** Raze is a commitment. The conqueror gives up workers and traffic in order to remove the recovery race. Keeping the world is a deterrence choice: the world is worth more, and the former owner has a better than even chance to come back. The recovery campaign is a war of attrition. Each side spends ships and people across many ticks, and the side that stops first loses the world ([Maynard Smith, 1974](https://doi.org/10.1016/0022-5193(74)90110-6)). A conqueror who razes has refused that contest. A conqueror who occupies has entered it.
+
+**Note for later.** The Concept README should absorb these conquest rules. This file does not edit that README.
+
+---
+
 ## 5. Proposed mechanics and build briefs
 
 These briefs continue after B7. They are for a coding agent. They change no code in this pull request. Numbers are proposed defaults and belong in one constants object. GitHub `main` remains the only source of truth. Branch, open a pull request, and do not merge.
 
-The two clocks bind these briefs. Listening, probing, scanning, filming, and sensing are live sessions with a duration, and they run only while the commander is logged in, unless the commander left an unattended watch. Ships and constructs resolve on ticks. An unattended watch takes a failure roll.
+The two clocks bind these briefs. Listening, probing, scanning, filming, and sensing are live sessions with a duration, and they run only while the commander is logged in, unless the commander left an unattended watch. Ships and constructs resolve on that player's own tick. An unattended watch takes a failure roll.
 
-Dependency: B8 needs the order and tick loop, and a live session for scans. B9 needs B8. B10 needs B3 and B8. B11 needs B5 and B8. B12 needs B4, B8, and the crew rules in `INT_FUTURES.md`. None of these briefs should land hidden fleets on a client. Decoding stays on the 2-tick rule until the owner answers the conflict in section 7.
+Dependency: B8 needs the per-player tick and a live session for scans. B9 needs B8. B10 needs B3 and B8. B11 needs B5 and B8. B12 needs B4, B8, and B9. B13 needs B8. B14 needs B8 and the second-tier colony ship. None of these briefs should land hidden fleets on a client. Decoding stays on the 2-tick rule until the owner answers the conflict in section 7.
 
-### B8. Resolve ships on the tick, and run scans as live sessions
+### B8. Give each player a tick phase, and run scans as live sessions
 
-**Goal:** A ship or construct order accepted during the open hour stays in flight until the tick closes. The server then resolves standing orders, movement, interruption, slow work, logs, and views. Listening is not a tick step. A logged-in commander can start a scan, and the scan finishes after a live wait.
+**Goal:** Each player is assigned one of 100 equally likely offsets. That player's tick comes every 60 minutes from that offset. There is no galaxy-wide tick close. A ship or construct order waits for that player's next tick. Listening is not a tick step. A logged-in commander can start a scan, and the scan finishes after a live wait.
 
-**Outcome:** A contact can appear while the commander is online, before the next tick. A ship ordered because of that contact moves only when the next tick resolves.
+**Outcome:** Two players with different offsets resolve at different moments. An encounter uses the proposed rule in section 3.3. A contact can appear while the commander is online. A ship ordered because of that contact moves only on that commander's next tick.
 
-**Data:** `Order` with `acceptedTick` and `sealed`. `TickPhase` listing the six tick steps in section 3.3. `LiveSession` with `kind` (`listen`, `probe`, `scan`, `film`, `sense`), `startedAt`, and `finishesAt`. A return report per player.
+**Data:** `TickPhase` with `offsetIndex` from 0 to 99, and `nextTickAt`. `Order` with `acceptedAt` and `sealed`. `LiveSession` with `kind` (`listen`, `probe`, `scan`, `film`, `sense`), `startedAt`, and `finishesAt`. A return report per player.
 
-**Acceptance:** a scan started while logged in finishes after its wait and can show a contact; that contact does not move a ship until the next tick; a scan cannot be started while logged out unless an unattended watch was left; the six tick steps run in order; each player receives only their own report; the same inputs give the same result.
+**Acceptance:** two players with different offsets do not resolve on the same clock; a scan started while logged in finishes after its wait and can show a contact; that contact does not move a ship until the owner's next tick; an encounter between two phases resolves once, at the first tick that finds the ships together, and neither side moves twice inside the other's hour; each player receives only their own report; the same inputs give the same result.
 
-**Do not:** put listening back inside the tick; shorten a decryption pass; show foreign hidden wings.
+**Do not:** fire one tick for the whole galaxy; put listening back inside the tick; shorten a decryption pass; show foreign hidden wings; decide whether black-hole time runs slower or faster.
 
-### B9. Add standing orders and a one-tick ship reaction
+### B9. Add ship orders and a one-tick ship reaction
 
-**Goal:** A player can leave overwatch, intercept-on-contact, scatter, go dark, and decoy launch. A contact from two agreeing reports opens a reaction window of 1 tick for ships. Standing orders may use that window while the player is away, if the watch delivered the contact.
+**Goal:** A player can give the ship orders the owner named: patrol, guard, waypoint, free flight, and follow. Go dark and decoy launch stay equipment actions. A contact from two agreeing reports opens a reaction window of 1 tick, measured on that player's own tick. A colony ship can only travel to a destination, is not a group, and is defenceless unless guarded.
 
-**Outcome:** An absent player still answers a confirmed contact when the watch succeeded. An unconfirmed single report does not launch an intercept. A decoy lasts 2 ticks, then its motion gives it away.
+**Outcome:** An absent player still plays through the orders already given, if the watch delivered the contact. An unconfirmed single report does not start a fight. A decoy lasts 2 ticks, then its motion gives it away.
 
-**Data:** `StandingOrder` with trigger, action, and lane. `ReactionWindow` with `opensTick` and `closesTick`.
+**Data:** `ShipOrder` with kind, target, and waypoints. `ReactionWindow` with `opensAt` and `closesAt`. `ColonyShip` with `tier` 1, `destination`, and `guarded`.
 
-**Acceptance:** one report does not fire intercept-on-contact; two agreeing reports open the window; a standing order fires on the next tick with no player present when the contact was delivered; a failed unattended watch does not fire the standing order; the return report names the standing order that fired.
+**Acceptance:** the five named orders continue across the owner's ticks while the player is offline; a colony ship refuses a group order and refuses an attack; one report does not start an automatic fight; two agreeing reports open the window; a failed unattended watch does not invent a contact for a guard order; the return report names the order that ran.
 
-**Do not:** let a standing order see a hidden fleet the player's listeners have not contacted.
+**Do not:** add the proposed Red Alert orders until the owner picks them; let an order see a hidden fleet the player's listeners have not contacted.
 
 ### B10. Record interruption of actions in progress
 
@@ -635,7 +716,7 @@ Dependency: B8 needs the order and tick loop, and a live session for scans. B9 n
 
 **Data:** `Interruption` with `kind` (`attack`, `defence`, `dissimulation`), `targetAction`, `knownAt`, `answeredTick`, `reportLines`.
 
-**Acceptance:** each action kind can be interrupted in a test; a live scan can be jammed while it is running; a decryption pass still takes 2 ticks if it is not spoiled, until the owner rules otherwise; a spoiled pass does not reveal text; the victim sees the report and the interrupter does not see the victim's standing orders.
+**Acceptance:** each action kind can be interrupted in a test; a live scan can be jammed while it is running; a decryption pass still takes 2 ticks if it is not spoiled, until the owner rules otherwise; a spoiled pass does not reveal text; the victim sees the report and the interrupter does not see the victim's ship orders.
 
 **Do not:** shorten the 2-tick pass; apply diplomatic consequences; decide the decoding conflict.
 
@@ -649,7 +730,7 @@ Dependency: B8 needs the order and tick loop, and a live session for scans. B9 n
 
 **Acceptance:** a logged-in watched scan does not take the unattended failure roll; an unattended watch can fail for each adopted reason; better hardware, crew experience, a second Array, or a power reserve lowers the matching chance; a failed watch does not invent a hidden rival on the return report; a declared-war attack is not refused by the harassment-cap proposal.
 
-**Do not:** pause the galaxy for an absent player; reveal that a player is offline on another player's client beyond what the rules deliberately show. Whether absence is visible at all is still open. Which failure reasons to adopt is still open.
+**Do not:** pause the galaxy for an absent player; hide the fact that a commander is offline. Absence is visible. Which failure reasons to adopt is still open. The harassment cap is still open.
 
 ### B12. Add the first maneuver orders, gated by equipment
 
@@ -663,7 +744,31 @@ Dependency: B8 needs the order and tick loop, and a live session for scans. B9 n
 
 **Do not:** implement the whole catalog in one pull request; decide the open questions in section 7.
 
-Later briefs, not specified here, can add ghost fleet, beacon swap, crew turning, and the information trade, after B12 and after the diplomatic desks exist. A bought report counts as one report until the buyer's own listeners agree. A public accusation waits for Probable or Confirmed.
+### B13. Roll ship-loss traits
+
+**Goal:** A skill trait placed on a ship can carry a loss chance of 0.20% to 2% for a set number of ticks. The roll is taken on that ship's own tick. There is no bribe and no defection.
+
+**Outcome:** The owner sees the trait, the chance, and the ticks left. A failed roll removes the ship. The return report says the ship was lost, and names the trait.
+
+**Data:** `LossTrait` with trigger, chance, ticks remaining, and the modifiers that lower it. Constants for the chances in section 3.10.
+
+**Acceptance:** a ship with no active trait takes no loss roll; each adopted trait rolls only while its trigger is active; the chance stays between 0.20% and 2%; a rest tick, a guard, or the other listed lowerer reduces the matching chance; the loss appears on the owner's report and not as a change of side.
+
+**Do not:** implement treason, bribery, or defection; decide which traits or which value of n the owner will keep.
+
+### B14. Resolve conquest, recovery, and rebellion
+
+**Goal:** After a world is taken, the conqueror razes it, or takes one of the two non-raze choices the owner keeps. Raze cuts population by 20% to 50% and leaves no revolt. If the world is not razed, the former owner can run a recovery campaign on the second-tier colony ship, with a better than 50% chance to recover the world. An unmanaged conquest can rebel and enter a contested draw for n ticks.
+
+**Outcome:** The world shows its conquest state. Stationed ships follow the proposed rules in section 4.3 until the owner changes them. The first colony ship still only travels to a destination and unpacks.
+
+**Data:** `Conquest` with choice (`raze`, and the non-raze choices), `populationLost`, `managed`, `contestedUntil`. `ColonyShip` with `tier` 2 for mass transport.
+
+**Acceptance:** a raze drops population inside 20% to 50% and blocks revolt; a non-raze world can be recovered by a second-tier transport campaign, and the former owner's chance is better than 50% in the test fixture the owner accepts; an unmanaged world enters the contested draw; a tier-1 colony ship cannot carry a recovery campaign; stationed ships follow the rule for the chosen conquest option.
+
+**Do not:** edit the Concept README in this brief; decide n; decide the two non-raze options.
+
+Later briefs, not specified here, can add ghost fleet, beacon swap, and the information trade, after B12 and after the diplomatic desks exist. A bought report counts as one report until the buyer's own listeners agree. A public accusation waits for Probable or Confirmed. Crews are not turned. A crew is lost only when its world is captured.
 
 ### 5.1 Codex entries
 
@@ -731,7 +836,7 @@ Observation, orientation, decision, and action form a cycle. The side that finis
 
 - **Era:** 1986 briefing
 - **Source:** https://www.coljohnboyd.com/static/documents/1986-12__Boyd_John_R__Patterns_of_Conflict__PDF.pdf
-- **Unlocks / explains:** Interruption and standing orders. Unlocked when one of the player's actions is interrupted, or when a standing order first fires.
+- **Unlocks / explains:** Interruption and ship orders. Unlocked when one of the player's actions is interrupted, or when a ship order first continues while the player is away.
 
 ### 62. The Warning That Arrived Late
 
@@ -781,6 +886,30 @@ Ultra decrypts were not acted on naked. In the Mediterranean, no Axis ship was a
 - **Source:** https://www.usafa.edu/app/uploads/Harmon31.pdf
 - **Unlocks / explains:** Source risk after a freshly read letter. Unlocked when the player reads a message and then issues a ship order that names the same place.
 
+### 68. Each Commander Keeps a Different Hour
+
+A shared galaxy does not have to share one clock. If every commander resolves at the same moment, the last order before that moment is a race. If each commander resolves on a personal hour, the race becomes a reading of the other person's hour. A player who learns when a rival's fleets jump can strike just after that jump. A player who varies the hour is harder to read. The phase is intelligence.
+
+- **Era:** design note, after the ruling of 31 December 2026
+- **Source:** https://www.hasbro.com/common/instruct/diplomacy.pdf
+- **Unlocks / explains:** Per-player tick phase. Unlocked when the player first sees a rival's fleet move on a rhythm, or first varies their own departures.
+
+### 69. The Clock That Runs Slow
+
+Near a black hole, a clock runs slower than a clock farther away. NASA describes time dilation as time passing slower closer to the hole, because the hole's gravity curves spacetime. A ship parked deep near a hole can age slowly while the rest of the galaxy keeps its ordinary hour. Whether the game should slow those ticks, or speed them, is still the owner's choice.
+
+- **Era:** general relativity, described by NASA
+- **Source:** https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole/
+- **Unlocks / explains:** Time near a black hole. Unlocked when one of the player's ships first enters a hole's slow zone.
+
+### 70. Three Choices After the Fall
+
+After a settlement fell in Rome: Total War, the conqueror chose to occupy, to enslave, or to exterminate. Occupy left the people in place, and they might resent the new lord. Enslave shipped people to the conqueror's other settlements. Exterminate cut the population at once, and the settlement earned little until people returned. A planet in this galaxy faces the same three kinds of choice, written as raze, keep, or move the people. A world that is kept can be recovered. A world that is neglected can rebel.
+
+- **Era:** 2004, the Rome: Total War manual
+- **Source:** https://cdn.akamai.steamstatic.com/steam/apps/4760/manuals/manual_en.pdf
+- **Unlocks / explains:** Conquest choices. Unlocked when the player first takes a world.
+
 ---
 
 ## 6. Conflicts to flag
@@ -793,6 +922,8 @@ Ultra decrypts were not acted on naked. In the Mediterranean, no Axis ship was a
 6. **Named hacks.** The war rule allows Linguistics hacking. The hacks are still unnamed. Jam the pass uses the rule without inventing the names.
 7. **Local simulation.** `main` runs in the browser. Live scans, hidden contacts, and per-player reports require the server. Until then, these briefs are design.
 8. **Information trade.** Selling a contact can conflict with server-side fog if the sale copies a hidden view. The owner decided that reports may be sold, and that a bought report counts as one report until the buyer's own listeners agree. The server still never sells a hidden fleet.
+9. **Conquest and the Concept README.** The owner ruled conquest on 31 December. The Concept README does not yet carry raze, recovery, or rebellion. This file records the rules and asks that the Concept README absorb them later.
+10. **Black-hole time.** The owner decided that time changes near a black hole, and said time is compressed there. Whether ticks come slower or faster is still open. Section 3.3 proposes slower ticks and does not decide the direction.
 
 ---
 
@@ -800,12 +931,13 @@ Ultra decrypts were not acted on naked. In the Mediterranean, no Axis ship was a
 
 These are still open. The questions the owner answered on 31 December are recorded above and are not repeated here.
 
-1. **Offline cap.** After a commander has been away for 24 ticks, should undeclared harassment be capped at 1 incident per 24 ticks? Should a declared war stay uncapped?
-2. **Absence.** Can other commanders see that a commander is away, or only that a wing did not answer?
-3. **Standing orders.** Which of the five standing orders belong at launch: overwatch, intercept on contact, scatter, go dark, decoy launch?
-4. **Crew market.** Can a listener crew be bribed to defect for credits, or is a crew lost only when its world falls?
-5. **Decoding.** Does decoding stay a 2-tick pass, as the Concept README and the earlier binding decisions say, or does it become live like listening, finishing after a wait while the commander is logged in?
-6. **Unattended failures.** Which of the seven failure reasons in section 3.6 should the match use: missed watch, power or equipment fault, jamming, unsupervised crew, wrong filter, spoofing, or a coverage gap? And are the proposed chances acceptable as starting numbers?
-7. **Source-risk rule.** Source risk itself is decided. Which candidate in section 3.8 should the match use: a note on the reader's desk, a required open cover, or telling the sender that the letter was read?
+1. **Offline cap.** Other players can already see that a commander is offline. After that commander has been away for 24 ticks, should undeclared harassment be capped at 1 incident per 24 ticks? Should a declared war stay uncapped?
+2. **Decoding.** Does decoding stay a 2-tick pass, as the Concept README and the earlier binding decisions say, or does it become live like listening, finishing after a wait while the commander is logged in?
+3. **Unattended failures.** Which of the seven failure reasons in section 3.6 should the match use: missed watch, power or equipment fault, jamming, unsupervised crew, wrong filter, spoofing, or a coverage gap? And are the proposed chances acceptable as starting numbers?
+4. **Source-risk rule.** Source risk itself is decided. Which candidate in section 3.8 should the match use: a note on the reader's desk, a required open cover, or telling the sender that the letter was read?
+5. **Black-hole time.** Time changes near a black hole. Should a ship deep near a hole get fewer ticks per real hour, as section 3.3 proposes, or more ticks?
+6. **Values of n.** How many ticks should a ship-loss trait last, and how many ticks should a contested draw last?
+7. **Proposed ship orders.** Which of the proposed orders should the match keep: stop, attack-move, guard area, scatter, deploy, and waypoint loop?
+8. **The two non-raze conquest options.** Raze is decided. Should the match also offer occupy, and the moving of population to the conqueror's other worlds?
 
 Nothing in this list is decided by this document.
