@@ -12,6 +12,7 @@ import {
   drawGalaxy,
   drawSunMap,
   glide,
+  holeAt,
   kindCounts,
   layKeel,
   lifeOf,
@@ -21,7 +22,12 @@ import {
   placeOf,
   scoutDark,
   shipPlate,
+  chartWells,
+  inHorizon,
   sight,
+  wellById,
+  wellLook,
+  wingHidden,
   step,
   stepField,
   study,
@@ -35,7 +41,8 @@ import { Hud } from "@/wsa/hud";
 type Mark = { kind: "world"; i: number; j: number } | { kind: "wing"; id: number };
 type ActMenu =
   | { x: number; y: number; kind: "world"; i: number; j: number; name: string; cls?: string }
-  | { x: number; y: number; kind: "wing"; id: number; name: string };
+  | { x: number; y: number; kind: "wing"; id: number; name: string }
+  | { x: number; y: number; kind: "hole"; id: number; name: string };
 
 function markKey(mark: Mark) {
   return mark.kind === "wing" ? `w${mark.id}` : `p${mark.i}:${mark.j}`;
@@ -141,6 +148,9 @@ export function View() {
   const marksRef = useRef<Mark[]>([homeMark]);
   const lookRef = useRef<Mark | null>(homeMark);
   const [menu, setMenu] = useState<ActMenu | null>(null);
+  const [holeHint, setHoleHint] = useState<string | null>(null);
+  const [holeLook, setHoleLook] = useState<string | null>(null);
+  const holeCam = useRef<{ x: number; y: number } | null>(null);
   const [groups, setGroups] = useState<(number | null)[]>(() => {
     const id = world.fleets.find((f) => f.owner === world.you)?.id ?? null;
     return [id, null, null, null, null, null, null, null, null];
@@ -205,14 +215,21 @@ export function View() {
         if (canvas) {
           stepField(dt * 0.22 * pace, cam.current, canvas.clientWidth, canvas.clientHeight);
         }
+        const before = worldRef.current;
         worldRef.current = glide(worldRef.current, dayRef.current, dt * 1.2 * pace);
+        if (worldRef.current.log !== before.log) setWorld(worldRef.current);
         acc += dt * pace;
         if (acc >= 60) {
           acc -= 60;
           setWorld(() => step(worldRef.current));
         }
       }
-      if (!peek.current && lookRef.current) {
+      if (!peek.current && holeCam.current) {
+        const at = holeCam.current;
+        const pull = 0.18;
+        cam.current.x += (at.x - cam.current.x) * pull;
+        cam.current.y += (at.y - cam.current.y) * pull;
+      } else if (!peek.current && lookRef.current) {
         const at = spotOf(worldRef.current, lookRef.current);
         if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) {
           const pull = 0.18;
@@ -250,12 +267,13 @@ export function View() {
     const { x: cx, y: cy, k } = cam.current;
     const wld = worldRef.current;
     const seen = sight(wld);
-    drawGalaxy(ctx, { x: cx, y: cy, k }, w, h, seen);
+    drawGalaxy(ctx, { x: cx, y: cy, k }, w, h, seen, chartWells(wld));
     const { fleetId: fid } = pick.current;
     const screen = (wx: number, wy: number) => ({ sx: (wx - cx) * k + w / 2, sy: (wy - cy) * k + h / 2 });
     const known = new Set(seen);
     for (const f of wld.fleets) {
       if (f.owner !== wld.you && !known.has(String(f.holdI)) && !known.has(String(f.ti))) continue;
+      if (wingHidden(wld, f)) continue;
       const a = screen(f.x, f.y);
       if (f.eta > 0) {
         const b = screen(f.tx, f.ty);
@@ -383,6 +401,13 @@ export function View() {
       ctx.restore();
     }
     drawMini(ctx, w, h, cx, cy, k, seen);
+    if (holeHint) {
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "rgba(213,221,230,0.92)";
+      ctx.fillText(holeHint, 12, h - 36);
+    }
   };
 
   const worldPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -425,6 +450,11 @@ export function View() {
     }
   };
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const hx = (e.clientX - rect.left - rect.width / 2) / cam.current.k + cam.current.x;
+    const hy = (e.clientY - rect.top - rect.height / 2) / cam.current.k + cam.current.y;
+    const hover = holeAt(hx, hy, 18 / Math.max(cam.current.k, 0.001));
+    setHoleHint(hover && chartWells(worldRef.current).includes(hover.id) ? wellLook(hover) : null);
     if (!pointers.current.has(e.pointerId)) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size >= 2) {
@@ -515,6 +545,12 @@ export function View() {
       return;
     }
     if (hit && hit.j >= 0) choose({ kind: "world", i: hit.i, j: hit.j }, add);
+    if (mode) return;
+    const hole = holeAt(x, y, 18 / Math.max(k, 0.001));
+    if (hole && chartWells(wld).includes(hole.id)) {
+      holeCam.current = { x: hole.x, y: hole.y };
+      setHoleLook(wellLook(hole));
+    }
   };
 
   const mine = world.fleets.filter((f) => f.owner === world.you);
@@ -522,6 +558,7 @@ export function View() {
   const sync = (next: Mark[], lookAt: Mark | null) => {
     marksRef.current = next;
     lookRef.current = lookAt;
+    holeCam.current = null;
     setMarks(next);
     setLook(lookAt);
     peek.current = false;
@@ -616,6 +653,11 @@ export function View() {
       setMenu({ ...spot, kind: "world", i: hit.i, j: hit.j, name: hit.code });
       return;
     }
+    const hole = holeAt(x, y, 18 / Math.max(k, 0.001));
+    if (hole && chartWells(wld).includes(hole.id)) {
+      setMenu({ ...spot, kind: "hole", id: hole.id, name: wellLook(hole) });
+      return;
+    }
     setMenu(null);
   };
   const openMenu = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -696,7 +738,14 @@ export function View() {
         onLookAt={(mark) => sync(marksRef.current.some((m) => markKey(m) === markKey(mark)) ? marksRef.current : [...marksRef.current, mark], mark)}
         marks={marks}
         look={look}
-        onMode={setMode}
+        holeLook={holeLook}
+        onMode={(next) => {
+          setMode(next);
+          const wing = worldRef.current.fleets.find((f) => f.id === fleetId);
+          if (next && wing && inHorizon(wing.x, wing.y)) {
+            apply({ ...worldRef.current, log: [`t${worldRef.current.tick} horizon warning: this wing is inside a horizon zone`, ...worldRef.current.log].slice(0, 40) });
+          }
+        }}
         onGive={(command, id) => give(command, id)}
         onAssignGroup={(slot) => {
           if (!ship) return;
@@ -751,6 +800,13 @@ export function View() {
                 </>
               )}
             </>
+          ) : menu.kind === "hole" ? (
+            <button type="button" onClick={() => {
+              const well = wellById(menu.id);
+              if (well) holeCam.current = { x: well.x, y: well.y };
+              setHoleLook(menu.name);
+              setMenu(null);
+            }}>LOOK</button>
           ) : (
             <>
               <button type="button" onClick={() => { const mark: Mark = { kind: "wing", id: menu.id }; sync(marksRef.current.some((m) => markKey(m) === markKey(mark)) ? marksRef.current : [...marksRef.current, mark], mark); setMenu(null); }}>LOOK</button>
