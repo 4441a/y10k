@@ -1,6 +1,8 @@
 <!-- updated by Acroxdzqtaz (2026-12-29): README rewrite -->
 # Y10K
 
+**[Concept README — full game design, systems, and vision](CONCEPT_README.md)**
+
 Y10K (`wsagame`) is a tick-based galaxy space-strategy game. You command from a hideable tactical dock over a living, drifting star field: hold worlds, raise works, lay keels, fly fleets, and chart the dark. It is built with TanStack Start, React, TypeScript, and Vite, and deployed on Vercel. The galaxy map is drawn on a 2D canvas; Three.js and React Three Fiber are installed as dependencies but are not used by the game code on `main`.
 
 The design lives in three places: [`whitepaper.md`](whitepaper.md) on `main` (the Aether Relay / `wsa-game-core` reference notes and the "Remembered for Y10K" rules), [`CONCEPT_README.md`](https://github.com/4441a/y10k/blob/cursor/concept-readme-7e89/CONCEPT_README.md) on branch `cursor/concept-readme-7e89` (PR #1, not on `main`), and the live code in [`src/wsa/`](src/wsa).
