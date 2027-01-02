@@ -56,6 +56,7 @@
 .hud-root {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   color: var(--hud-ink);
+  --hud-bar-h: 108px;
 }
 
 .hud-root canvas {
@@ -112,6 +113,7 @@
   width: 100%;
   max-width: 100%;
   height: auto;
+  flex-shrink: 0;
   overflow: visible;
   border-bottom: 1px solid var(--hud-line);
   background: var(--hud-panel);
@@ -201,7 +203,9 @@
   display: flex;
   flex-direction: column;
   width: min(220px, 70vw);
-  max-height: calc(100% - 58px);
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(100% - var(--hud-bar-h) - 22px);
   border-right: 1px solid var(--hud-line);
   border-bottom: 1px solid var(--hud-line);
   background: color-mix(in srgb, var(--hud-panel) 94%, transparent);
@@ -210,7 +214,7 @@
 .hud-side {
   pointer-events: auto;
   position: absolute;
-  top: 64px;
+  top: var(--hud-bar-h);
   right: 0;
   bottom: 22px;
   z-index: 2;
@@ -422,7 +426,7 @@
 
 .hud-look {
   position: absolute;
-  top: 72px;
+  top: calc(var(--hud-bar-h) + 8px);
   right: 8px;
   margin: 0;
 }
@@ -491,6 +495,9 @@
 }
 
 @media (max-width: 720px) {
+  .hud-root {
+    --hud-bar-h: 118px;
+  }
   .hud-stat {
     min-width: 0;
     padding: 4px 6px;
@@ -500,5 +507,9 @@
   }
   .hud-dock {
     width: min(220px, 78vw);
+  }
+  .hud-side {
+    left: 0;
+    width: 100%;
   }
 }
